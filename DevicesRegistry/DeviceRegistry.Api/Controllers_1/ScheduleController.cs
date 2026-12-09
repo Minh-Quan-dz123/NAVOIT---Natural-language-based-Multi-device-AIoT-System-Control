@@ -22,7 +22,7 @@ public class ScheduleController : ControllerBase
         _service = service;
     }
 
-    // 2. GET CURRENT USER ID FROM JWT
+    // 2. lấy userId thì jwt
     private int? GetCurrentUserId()
     {
         // Đọc UserId đã được AuthService đưa vào JWT.
@@ -36,19 +36,13 @@ public class ScheduleController : ControllerBase
 
     // 3. GET SCHEDULE
     // GET /api/device/{deviceId}/schedule
-
     [HttpGet]
     public async Task<IActionResult> GetSchedule(int deviceId)
     {
         var userId = GetCurrentUserId();
-
         if (userId == null)return Unauthorized();
 
-        var schedule = await _service.GetByDeviceIdAsync(
-            deviceId,
-            userId.Value
-        );
-
+        var schedule = await _service.GetByDeviceIdAsync(deviceId, userId.Value);
         if (schedule == null) return NotFound(new {message = "Không tìm thấy Schedule."});
 
         return Ok(schedule);

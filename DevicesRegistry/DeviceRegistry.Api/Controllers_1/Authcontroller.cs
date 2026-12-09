@@ -19,7 +19,7 @@ public class AuthController : ControllerBase
 
     // 2. ĐĂNG KÝ
     // POST /api/auth/register
-    [AllowAnonymous]
+    [AllowAnonymous] // bỏ qua các guard
     [HttpPost("register")]
     public async Task<IActionResult> Register([FromBody] CreateUserRequestDto request)
     {

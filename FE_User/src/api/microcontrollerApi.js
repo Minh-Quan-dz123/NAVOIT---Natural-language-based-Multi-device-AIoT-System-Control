@@ -22,9 +22,10 @@ export async function getMyMicrocontrollerDevices(id) {
 
 
 // 2. ADMIN QUẢN LÝ TOÀN BỘ MCU
-// GET /api/microcontroller/admin
+// GET /api/microcontroller
+// Admin: Backend trả về toàn bộ MCU.
 export async function getAdminMicrocontrollers() {
-    return await apiRequest(`${BASE_URL}/admin`);
+    return await apiRequest(BASE_URL);
 }
 
 // POST /api/microcontroller

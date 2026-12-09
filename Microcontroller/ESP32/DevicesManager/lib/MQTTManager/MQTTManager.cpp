@@ -4,6 +4,7 @@
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
 #include <WiFiClientSecure.h>
+#include <esp_system.h>
 
 #include "WiFiManager.h"
 #include "DeviceManager.h"
@@ -73,8 +74,27 @@ namespace
 
     unsigned long _lastReconnectAttempt = 0; // Thời điểm cuối cùng MQTT thử reconnect.
 
+    // 2.1. Tự khôi phục sau khi ESP32 khởi động lại.
+    constexpr uint32_t TIME_RETRY_MS = 10000;
+    constexpr uint32_t RESTORE_RETRY_MS = 30000;
+
+    // Đã đồng bộ thời gian trong lần kết nối MQTT hiện tại chưa?
+    bool _timeReady = false;
+
+    // NLP đã xác nhận khôi phục xong chưa?
+    bool _restoreDone = false;
+
+    // Thời điểm gửi yêu cầu gần nhất.
+    unsigned long _lastTimeRequest = 0;
+    unsigned long _lastRestoreRequest = 0;
+
+    // ID cố định trong một lần khởi động, dùng để nhận diện request.
+    char _restoreCommandId[32] = {};
+
     // 6. MQTT client id 
     char _clientId[32]; // ví dụ ESP32_AABBCCDDEEFF
+
+
 
     void buildClientId()
     {
@@ -390,6 +410,41 @@ namespace
         publishJson(_configurationPublishTopic, doc);
     }
 
+    // 14.5. GỬI YÊU CẦU HỒI PHỤC LẠI THÔNG TIN GPIO VÀ LỊCH
+    void sendRestoreStateRequest()
+    {
+        // Chỉ yêu cầu khi MQTT và thời gian đã sẵn sàng.
+        if (!_mqttClient.connected()) return;
+        if (!_timeReady || !Timer::isValid()) return;
+
+        // Đã khôi phục thành công thì không gửi nữa.
+        if (_restoreDone) return;
+
+        JsonDocument doc;
+        JsonObject request = doc.to<JsonObject>();
+
+        request["command"] = "RESTORE_STATE_REQUEST";
+        request["command_id"] = _restoreCommandId;
+        request["microcontroller_id"] = WiFiManager::getMAC();
+        request["send_time"] =
+            static_cast<int64_t>(Timer::getTime());
+
+        // Ghi lại thời điểm thử để không gửi liên tục.
+        _lastRestoreRequest = millis();
+
+        bool result = publishJson( _configurationPublishTopic, doc);
+
+        if (result)
+        {
+            Serial.println("[RESTORE] Da gui yeu cau khoi phuc");
+        }
+        else
+        {
+            Serial.println("[RESTORE] Gui that bai, se thu lai");
+        }
+    }
+
+
     // 15. XỬ LÝ REFRESH TIME RESPONSE
     // Nhận thời gian Server gửi xuống ESP32.
     // Hiện tại mới kiểm tra current_time.
@@ -403,9 +458,48 @@ namespace
             sendRefreshTimeResponse(commandId,0,"error","Missing or invalid current_time");
             return;
         }
+        // gửi đồng bộ thời gian
         Timer::setTime(currentTime);
         sendRefreshTimeResponse(commandId,currentTime,"success","Time synchronized successfully");
+
+        //Sau khi có thời gian, yêu cầu khôi phục.
+        _timeReady = true;
+        sendRestoreStateRequest();
     }
+
+    // 16. XỬ LÝ KHÔI PHỤC THÔNG TIN GPIO VÀ LỊCH
+    void processRestoreStateResponse(JsonObject root)
+    {
+        // 1. Kiểm tra command_id.
+        if (!root["command_id"].is<const char *>()) return;
+
+        const char *commandId = root["command_id"];
+
+        // Chỉ nhận phản hồi của lần khởi động hiện tại.
+        if (strcmp(commandId, _restoreCommandId) != 0)
+        {
+            Serial.println("[RESTORE] Command ID khong khop");
+            return;
+        }
+
+        // 2. Kiểm tra status.
+        if (!root["status"].is<const char *>()) return;
+
+        const char *status = root["status"];
+
+        // 3. NLP đã khôi phục và xác minh thành công.
+        if (strcmp(status, "success") == 0)
+        {
+            _restoreDone = true;
+            Serial.println("[RESTORE] Khoi phuc hoan tat");
+        }
+        else
+        {
+            // Chưa hoàn thành thì để taskLoop thử lại.
+            Serial.println("[RESTORE] Chua khoi phuc thanh cong");
+        }
+    }
+
 
     // 17. hàm XỬ LÝ CREATE DEVICE
     // Nhận CREATE_DEVICE_REQUEST từ Server.
@@ -786,6 +880,11 @@ namespace
             {
                 processRefreshTimeResponse(root);
             }
+
+            else if (strcmp(command, "RESTORE_STATE_RESPONSE") == 0)
+            {
+                processRestoreStateResponse(root);
+            }
         }
     }
 
@@ -853,6 +952,10 @@ namespace
         Serial.println("[MQTT] Da subscribe thanh cong cac topic:");
         Serial.printf("  - %s\n", _commandSubscribeTopic);
         Serial.printf("  - %s\n", _configurationSubscribeTopic);
+
+        // Mỗi lần MQTT reconnect, đồng bộ lại thời gian.
+        _timeReady = false;
+        _lastTimeRequest = millis();
 
         // Yêu cầu Server gửi thời gian hiện tại.
         Serial.println("[MQTT] Gui REFRESH_TIME_REQUEST...");
@@ -925,6 +1028,28 @@ namespace
                 }
 
                 _mqttClient.loop();
+
+                // 1. Nếu chưa nhận được thời gian, gửi lại yêu cầu.
+                unsigned long currentMillis = millis();
+
+                if (!_timeReady)
+                {
+                    if (currentMillis - _lastTimeRequest >= TIME_RETRY_MS)
+                    {
+                        _lastTimeRequest = currentMillis;
+                        sendRefreshTimeRequest();
+                    }
+                }
+
+                // 2. Có thời gian rồi nhưng chưa khôi phục thành công.
+                else if (!_restoreDone)
+                {
+                    if (currentMillis - _lastRestoreRequest >= RESTORE_RETRY_MS)
+                    {
+                        sendRestoreStateRequest();
+                    }
+                }
+
             }
 
             // MQTT Task nghỉ 100 ms.
@@ -959,6 +1084,24 @@ namespace MQTTManager
     {
         // MQTTManager đã chạy rồi.
         if (_running) return false;
+
+
+        // Trạng thái khôi phục cho lần khởi động này.
+        _timeReady = false;
+        _restoreDone = false;
+
+        _lastTimeRequest = 0;
+        _lastRestoreRequest = 0;
+
+        // Tạo ID riêng, giữ nguyên qua các lần retry.
+        snprintf(
+            _restoreCommandId,
+            sizeof(_restoreCommandId),
+            "RESTORE_%08lX%08lX",
+            static_cast<unsigned long>(esp_random()),
+            static_cast<unsigned long>(esp_random())
+        );
+
 
         // Tạo Client ID.
         buildClientId();

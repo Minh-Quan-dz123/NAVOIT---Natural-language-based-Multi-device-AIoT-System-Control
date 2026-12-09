@@ -65,23 +65,14 @@ public class DeviceCatalogController : ControllerBase
         var result = devices.Select(d => new DeviceCatalogDto
         {
             DeviceId = d.Id,
-
             DeviceName = d.DeviceName,
-
             DeviceType = d.DeviceType.TypeName,
-
             MicrocontrollerId = d.MicrocontrollerId,
-
             MicrocontrollerType = d.Microcontroller?.Type,
-
             MacAddress = d.Microcontroller?.MacAddress,
-
             Gpio = d.Gpio,
-
             CurrentStatus = d.CurrentStatus,
-
             SyncStatus = d.SyncStatus,
-
             // Giữ cấu trúc từng TagGroup riêng biệt.
             //
             // NLP Server cần biết các tag nào

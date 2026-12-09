@@ -52,12 +52,7 @@ public class DeviceTypeController : ControllerBase
         try
         {
             var result = await _service.CreateAsync(request);
-
-            return CreatedAtAction(
-                nameof(GetById),
-                new { id = result.Id },
-                result
-            );
+            return CreatedAtAction(nameof(GetById), new { id = result.Id },result );
         }
         catch (ArgumentException ex)
         {

@@ -26,7 +26,6 @@ public class DeviceTagGroupController : ControllerBase
     private int? GetCurrentUserId()
     {
         var value = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
         if (!int.TryParse(value, out var userId) || userId <= 0) return null;
 
         return userId;
@@ -34,16 +33,13 @@ public class DeviceTagGroupController : ControllerBase
 
     // 3. GET DEVICE TAGS
     // GET /api/device/{deviceId}/tags
-
     [HttpGet]
     public async Task<IActionResult> GetDeviceTags(int deviceId)
     {
         var userId = GetCurrentUserId();
-
         if (userId == null)return Unauthorized();
 
         var result = await _service.GetDeviceTagsAsync(deviceId,userId.Value);
-
         if (result == null)
         {
             return NotFound(new{ message = "Không tìm thấy Device."});
@@ -54,21 +50,15 @@ public class DeviceTagGroupController : ControllerBase
 
     // 4. REPLACE DEVICE TAGS
     // PUT /api/device/{deviceId}/tags
-
     [HttpPut]
-    public async Task<IActionResult> ReplaceDeviceTags(
-        int deviceId,
-        [FromBody] CreateTagRequestDto request
-    )
+    public async Task<IActionResult> ReplaceDeviceTags(int deviceId, [FromBody] CreateTagRequestDto request)
     {
         var userId = GetCurrentUserId();
-
         if (userId == null) return Unauthorized();
 
         try
         {
             var result = await _service.ReplaceDeviceTagsAsync(deviceId, userId.Value, request);
-
             // 200 OK:
             // Đã lưu các liên kết TagGroup vào database.
             //

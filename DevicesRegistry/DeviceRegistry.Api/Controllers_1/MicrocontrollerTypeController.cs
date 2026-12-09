@@ -1,4 +1,3 @@
-
 using DeviceRegistry.Api.DTOs;
 using DeviceRegistry.Api.Services;
 

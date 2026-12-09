@@ -1,0 +1,48 @@
+# ==================================================
+# ENVIRONMENT
+# ==================================================
+
+# Node.js: 22.14.0
+# npm: 11.6.2
+# NestJS: 11.x
+# Database: PostgreSQL
+
+# 1. CONFIGURATION
+
+# Đọc và quản lý biến môi trường, validate cấu hình
+npm install @nestjs/config@4 joi@17
+
+# 2. DATABASE - PRISMA
+
+# Prisma CLI: quản lý schema, migration
+npm install -D prisma@6.12.0 --save-exact
+
+# Prisma Client: truy vấn database
+npm install @prisma/client@6.12.0 --save-exact
+
+# Khởi tạo Prisma
+npx prisma init --datasource-provider postgresql
+
+# 3. AUTHENTICATION - PASSPORT & JWT
+
+# Passport, JWT Strategy, AuthGuard, tạo JWT
+npm install @nestjs/passport@11 passport@0.7 passport-jwt@4 @nestjs/jwt@11
+
+# TypeScript definitions
+npm install -D @types/passport @types/passport-jwt
+
+# 4. SWAGGER
+
+# Tài liệu và kiểm thử REST API
+npm install @nestjs/swagger@11
+
+# 5. VALIDATION
+
+# Validate DTO và chuyển đổi dữ liệu
+npm install class-validator@0.14 class-transformer@0.5
+
+# 6. PASSWORD SECURITY
+
+# Băm và kiểm tra mật khẩu
+npm install bcrypt@6
+npm install -D @types/bcrypt

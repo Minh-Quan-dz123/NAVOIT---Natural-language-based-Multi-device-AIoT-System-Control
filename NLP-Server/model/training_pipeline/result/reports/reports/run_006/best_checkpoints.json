@@ -1,0 +1,35 @@
+{
+    "intent": {
+        "head_name": "intent",
+        "epoch": 16,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/intent/epoch_016.pt",
+        "accuracy": 0.8561852528945765,
+        "precision": 0.851818007372435,
+        "recall": 0.8688062974234504,
+        "f1": 0.8584295339604425,
+        "loss": 0.4151311362742305,
+        "best_path": "/kaggle/working/NLP-Server/checkpoints/run_006/intent/best.pt"
+    },
+    "tag": {
+        "head_name": "tag",
+        "epoch": 20,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/tag/epoch_020.pt",
+        "accuracy": 0.9995964758894343,
+        "precision": 0.9986687965921193,
+        "recall": 0.9986687965921193,
+        "f1": 0.9986687965921193,
+        "loss": 0.0009479709322396129,
+        "best_path": "/kaggle/working/NLP-Server/checkpoints/run_006/tag/best.pt"
+    },
+    "time": {
+        "head_name": "time",
+        "epoch": 11,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/time/epoch_011.pt",
+        "accuracy": 0.993745376286233,
+        "precision": 0.898921832884097,
+        "recall": 0.898921832884097,
+        "f1": 0.898921832884097,
+        "loss": 0.01828686826254514,
+        "best_path": "/kaggle/working/NLP-Server/checkpoints/run_006/time/best.pt"
+    }
+}

@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace DeviceRegistry.Api.Controllers;
 
 [ApiController]
-[Authorize]
+[Authorize(Roles = "User,Admin")]
 [Route("api/[controller]")]
 public class MicrocontrollerController : ControllerBase
 {
@@ -28,119 +28,68 @@ public class MicrocontrollerController : ControllerBase
         return userId;
     }
 
-    // 1. USER LẤY DANH SÁCH MCU CỦA MK
+    // 1. Lấy danh sách MCU
     // GET /api/microcontroller
+    // Admin: lấy toàn bộ MCU
+    // User: chỉ lấy MCU của mình
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
         int? userId = GetCurrentUserId();
-        if (userId == null)
-        {
-            return Unauthorized(new{ message = "JWT không hợp lệ."});
-        }
+        if (userId == null) return Unauthorized(new {message = "JWT không hợp lệ."});
 
-        var result = await _service.GetAllAsync(userId.Value);
+        bool isAdmin = User.IsInRole("Admin");
+        var result = await _service.GetAllAsync(userId.Value, isAdmin);
 
         return Ok(result);
     }
 
-    // 2. USER XEM MCU CỦA MÌNH QUA ID
+    // 2. Lấy thông tin MCU theo ID
     // GET /api/microcontroller/{id}
+    // Admin: xem MCU bất kỳ
+    // User: chỉ xem MCU của mình
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
     {
         int? userId = GetCurrentUserId();
-        if (userId == null)
-        {
-            return Unauthorized(new{message = "JWT không hợp lệ."});
-        }
+        if (userId == null) return Unauthorized(new {message = "JWT không hợp lệ."});
 
-        var result = await _service.GetByIdAsync(id, userId.Value);
-
-        if (result == null)
-        {
-            return NotFound(new
-            {
-                message = "Không tìm thấy Microcontroller."
-            });
-        }
+        bool isAdmin = User.IsInRole("Admin");
+        var result = await _service.GetByIdAsync(id, userId.Value, isAdmin );
+        if (result == null)  return NotFound(new{message = "Không tìm thấy Microcontroller."});
 
         return Ok(result);
     }
 
-    // 3. USER XEM DEVICE CỦA MCU
+    // 3. Lấy danh sách Device liên kết với MCU
     // GET /api/microcontroller/{id}/devices
     [HttpGet("{id:int}/devices")]
     public async Task<IActionResult> GetDevices(int id)
     {
         int? userId = GetCurrentUserId();
-        if (userId == null)
-        {
-            return Unauthorized(new {message = "JWT không hợp lệ."}); 
-        }
+        if (userId == null) return Unauthorized(new {message = "JWT không hợp lệ."});
 
-        var result = await _service.GetDevicesAsync(id, userId.Value);
-
-        if (result == null)
-        {
-            return NotFound(new
-            {
-                message = "Không tìm thấy Microcontroller."
-            });
-        }
+        bool isAdmin = User.IsInRole("Admin");
+        var result = await _service.GetDevicesAsync(id, userId.Value, isAdmin);
+        if (result == null) return NotFound(new { message = "Không tìm thấy Microcontroller."});
 
         return Ok(result);
     }
 
-    // 4. ADMIN XEM TẤT CẢ MCU
-    // GET /api/microcontroller/admin
-    [HttpGet("admin")]
-    [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> GetAllForAdmin()
-    {
-        var result = await _service.GetAllForAdminAsync();
-        return Ok(result);
-    }
-
-    // 5. ADMIN XEM MCU THEO ID
-    // GET /api/microcontroller/admin/{id}
-    [HttpGet("admin/{id:int}")]
-    [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> GetForAdminById(int id)
-    {
-        var result = await _service.GetForAdminByIdAsync(id);
-
-        if (result == null)
-        {
-            return NotFound(new
-            {
-                message = "Không tìm thấy Microcontroller."
-            });
-        }
-        return Ok(result);
-    }
-
-    // 6. ADMIN TẠO MCU
+    // 4. Admin tạo MCU
     // POST /api/microcontroller
-    // UserId có thể null.
     [HttpPost]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Create([FromBody] CreateMicrocontrollerRequestDto request)
+    public async Task<IActionResult> Create( [FromBody] CreateMicrocontrollerRequestDto request)
     {
         try
         {
-            // Service mới chỉ nhận 1 tham số.
             var result = await _service.CreateAsync(request);
-
-            return CreatedAtAction(
-                nameof(GetForAdminById),
-                new { id = result.Id },
-                result
-            );
+            return CreatedAtAction( nameof(GetById), new { id = result.Id },  result);
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(new{ message = ex.Message});
+            return BadRequest(new {message = ex.Message});
         }
         catch (InvalidOperationException ex)
         {
@@ -148,7 +97,7 @@ public class MicrocontrollerController : ControllerBase
         }
     }
 
-    // 7. ADMIN - CẬP NHẬT MCU
+    // 5. ADMIN - CẬP NHẬT MCU
     // PATCH /api/microcontroller/{id}
     [HttpPatch("{id:int}")]
     [Authorize(Roles = "Admin")]
@@ -163,10 +112,7 @@ public class MicrocontrollerController : ControllerBase
 
             if (result == null)
             {
-                return NotFound(new
-                {
-                    message = "Không tìm thấy Microcontroller."
-                });
+                return NotFound(new { message = "Không tìm thấy Microcontroller." });
             }
             return Ok(result);
         }
@@ -180,7 +126,7 @@ public class MicrocontrollerController : ControllerBase
         }
     }
 
-    // 8. ADMIN - CẤP / CHUYỂN QUYỀN MCU
+    // 6. ADMIN - CẤP / CHUYỂN QUYỀN MCU
     // PATCH /api/microcontroller/{id}/owner
     [HttpPatch("{id:int}/owner")]
     [Authorize(Roles = "Admin")]
@@ -189,14 +135,7 @@ public class MicrocontrollerController : ControllerBase
         try
         {
             var result = await _service.TransferAsync(id, request.UserId);
-
-            if (result == null)
-            {
-                return NotFound(new
-                {
-                    message = "Không tìm thấy Microcontroller."
-                });
-            }
+            if (result == null) return NotFound(new{ message = "Không tìm thấy Microcontroller."});
             return Ok(result);
         }
         catch (ArgumentException ex)
@@ -209,7 +148,7 @@ public class MicrocontrollerController : ControllerBase
         }
     }
 
-    // 9. ADMIN - XÓA MCU
+    // 7. ADMIN - XÓA MCU
     // DELETE /api/microcontroller/{id}
     [HttpDelete("{id:int}")]
     [Authorize(Roles = "Admin")]
@@ -219,13 +158,8 @@ public class MicrocontrollerController : ControllerBase
         {
             // Service mới chỉ nhận id.
             bool deleted = await _service.DeleteAsync(id);
-            if (!deleted)
-            {
-                return NotFound(new
-                {
-                    message = "Không tìm thấy Microcontroller."
-                });
-            }
+            if (!deleted) return NotFound(new { message = "Không tìm thấy Microcontroller."});
+
             return NoContent();
         }
         catch (InvalidOperationException ex)

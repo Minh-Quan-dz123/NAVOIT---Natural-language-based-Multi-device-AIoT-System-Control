@@ -1,0 +1,973 @@
+Hệ thống chia thành 3 nhóm API
+1. Nhóm API của Device Registry Server: 46 
+2. Nhóm API của NLP Server: 12
+3. Nhóm API của giao thức MQTT: 8
+
+Quy ước:
+1. Public: Không yêu cầu xác thực
+2. JWT: Yêu cầu Authorization: Bearer <accessToken>
+3. Admin: Yêu cầu JWT có quyền Admin
+4. Internal: Yêu cầu header X-Internal-Key
+5. Request và Response bên dưới sử dụng dữ liệu JSON để minh học theo cấu trúc trong mã nguồn
+
+
+I. nhóm API của Device Registry Servẻ
+1. Xác thực tài khoản (2/2/46 - AuthController.cs)
+- POST /api/auth/registry   : đăng ký tài khoản - public
+    Request:
+    {
+        "username": "user01",
+        "password": "Password123",
+        "phone": "0912345678"
+    }
+    Response - HTTP 200
+    {
+        "accessToken": "<JWT>",
+        "expiresAt": "2026-12-04T09:00:00Z",
+        "userId": 1,
+        "username": "user01",
+        "role": "User"
+    }
+
+
+- POST /api/auth/login      : đăng nhập, lấy JWT - public
+    Request
+    {
+        "username": "user01",
+        "password": "Password123"
+    }
+    Response
+    {
+        "accessToken": "<JWT>",
+        "expiresAt": "2026-12-04T09:00:00Z",
+        "userId": 1,
+        "username": "user01",
+        "role": "User"
+    }
+2. Quản lý User (7/9/46 API - UserController.cs) (đã chỉnh phân quyền)  
+- GET /api/user     : Lấy danh sách người dùng - JWT 
+    Request: Không có body.
+    Response – HTTP 200:
+    [
+        {
+            "id": 2,
+            "username": "user02",
+            "phone": "0912345678",
+            "role": "User",
+            "createdAt": "2026-12-04T01:00:00Z"
+        }
+    ]
+- GET /api/user/{id}: lấy thông tin người dùng theo ID - JWT (chưa có phân quyền)
+- DELETE /api/user/{id}: xóa người dùng - JWT (chưa có phân quyền => cần chỉnh lại)
+- GET /api/user/me: lấy thông tin tài khoản đang đăng nhập - JWT (chưa phân quyền)
+- PUT /api/user/me: Cập nhật thông tin tài khoản đang đăng nhập - JWT (chưa phân quyền)
+    Request:
+    {
+        "username": "user01_new",
+        "phone": "0987654321"
+    }
+    Response – HTTP 200: UserResponseDto chứa thông tin sau cập nhật.
+- PUT /api/user/me/password: Đổi mật khẩu – JWT
+    Request:
+    {
+        "oldPassword": "Password123",
+        "newPassword": "Password456"
+    }
+    Response – HTTP 204: Không có body.
+
+
+
+4. Quản lý loại vi điều khiển (5/15/46 API - MicrocontrollerTypeController.cs)
+- POST /api/microcontrollertype: Tạo loại vi điều khiển - Admin
+    Request:
+    {
+        "typeName": "esp32"
+    }
+    Response – HTTP 201:
+    {
+        "id": 1,
+        "typeName": "esp32"
+    }
+- GET /api/microcontrollertype: lấy danh sách loại vi điều khiển - JWT 
+    Request: Không có body.
+    Response – HTTP 200:
+    [
+        {
+            "id": 1,
+            "typeName": "esp32"
+        },
+        {
+            "id": 2,
+            "typeName": "esp8266"
+        }
+    ]
+
+- GET /api/microcontrollertype/{id}: Lấy chi tiết loại vi điều khiển – JWT
+    Request: id – định danh loại vi điều khiển.
+    Response – HTTP 200: MicrocontrollerTypeResponseDto.
+
+- PATCH /api/microcontrollertype/{id}: cập nhật loại vi điều khiển - Admin
+    Request:
+    {
+        "typeName": "esp32-s3"
+    }
+    Response – HTTP 200:
+    {
+        "id": 1,
+        "typeName": "esp32-s3"
+    }
+- DELETE /api/microcontrollertype/{id}: Xóa loại vi điều khiển - Admin
+    Request: id – định danh loại vi điều khiển.
+    Response – HTTP 204: Không có body.
+
+
+5. Quản lý vi điều khiển (9/24/46 API - MicrocontrollerController.cs) (ko cho cập nhật liên kết)
+- POST /api/microcontroller: Tạo vi điều khiển - Admin
+    Request:
+    {
+        "type": "esp32",
+        "macAddress": "D8BFC0800FA0",
+        "userId": 1 (có thể null)
+    }
+    Response: 
+    {
+        "id": 1,
+        "type": "esp32",
+        "macAddress": "D8BFC0800FA0",
+        "userId": 1,
+        "ownerUsername": "user01",
+        "connectionStatus": "unknown",
+        "lastSeenAt": null,
+        "createdAt": "2026-12-04T01:00:00Z",
+        "deviceCount": 0
+    }
+
+- GET /api/Microcontroller: Lấy danh sách vi điều khiển của user - JWT 
+    Request: Không có body.
+    Response – HTTP 200: Mảng MicrocontrollerResponseDto[].
+
+- GET /api/microcontroller/{id}: Lấy chi tiết vi điều khiển – JWT 
+    Request: id – định danh vi điều khiển.
+    Response – HTTP 200: MicrocontrollerResponseDto.
+
+- GET /api/microcontroller/{id}/devices: lấy danh sách thiết bị đang liên kết với vi điều khiển này - JWT 
+    Request: id – định danh vi điều khiển.
+    [
+        {
+            "id": 7,
+            "deviceName": "Đèn phòng khách",
+            "gpio": 25,
+            "deviceTypeId": 1,
+            "currentStatus": "ON",
+            "syncStatus": "synced" 
+        }
+    ]
+
+- GET /api/microcontroller/admin: Lấy toàn bộ vi điều khiển trong hệ thống – Admin (cần bỏ)
+
+- GET /api/microcontroller/admin/{id}: Lấy chi tiết vi điều khiển bất kỳ – Admin (cần bỏ)
+
+- PATCH /api/microcontroller/{id}: Cập nhật thông tin quan trọng cho vi điều khiển như – Admin
+    {
+        "type": "esp32",
+        "macAddress": "D8BFC0800FA1"
+    }
+    Response – HTTP 200: MicrocontrollerResponseDto sau cập nhật.
+
+- PATCH /api/microcontroller/{id}/owner: Cấp hoặc chuyển quyền sở hữu vi điều khiển – Admin
+    {
+        "userId": 2
+    }
+    Response – HTTP 200: MicrocontrollerResponseDto với thông tin chủ sở hữu mới.
+
+- DELET /api/microcontroller/{id}: Xóa vi điều khiển - Admin
+    Request: id – định danh vi điều khiển.
+    Response – HTTP 204: Không có body.
+
+6. Quản lý loại thiết bị (5/29/46 API - DeviceTypeController.cs)
+- POST /api/devicetype: Tạo loại thiết bị - Admin
+    {
+        "typeName": "light",
+        "allowedStatuses": ["ON", "OFF"]
+    }
+    Response
+    {
+        "id": 1,
+        "typeName": "light",
+        "allowedStatuses": ["ON", "OFF"],
+        "deviceCount": 0
+    }
+- GET /api/devicetype: Lấy danh sách loại thiết bị - JWT
+    Request: Không có body.
+    Response – HTTP 200:
+    [
+        {
+            "id": 1,
+            "typeName": "light",
+            "allowedStatuses": ["ON", "OFF"],
+            "deviceCount": 3
+        },
+        {
+            "id": 2,
+            "typeName": "fan",
+            "allowedStatuses": ["ON", "OFF"],
+            "deviceCount": 2
+        }
+    ]
+
+- GET /api/devicetype/{id}: Lấy chi tiết loại thiết bị - JWT
+    Request: id – định danh loại thiết bị.
+    Response – HTTP 200: DeviceTypeResponseDto.
+
+- PATCH /api/devicetype/{id}: Cập nhật loại thiết bị - Admin
+    Request 
+    {
+        "typeName": "ceiling_light",
+        "allowedStatuses": ["ON", "OFF"]
+    }
+    Response – HTTP 200: DeviceTypeResponseDto sau cập nhật.
+
+- DELETE /api/devicetype/{id}: Xóa loại thiết bị - Admin
+    Request: id – định danh loại thiết bị.
+    Response – HTTP 204: Không có body.
+
+7. Quản lý thiết bị (6/35/46 API - DeviceController.cs ) (ko cho cập nhật trạng thái thiết bị)
+- POST /api/device: Tạo thiết bị - JWT
+    Request
+    {
+        "deviceName": "Đèn phòng khách",
+        "description": "Đèn trần phòng khách tầng 2",
+        "deviceTypeId": 1,
+        "microcontrollerId": null,
+        "gpio": null
+    }
+    Response - HTTP 201 (DeviceResponseDto)
+    {
+        "id": 7,
+        "deviceName": "Đèn phòng khách",
+        "description": "Đèn trần phòng khách tầng 2",
+        "deviceTypeId": 1,
+        "deviceTypeName": "light",
+        "microcontrollerId": null,
+        "microcontrollerType": null,
+        "macAddress": null,
+        "gpio": null,
+        "currentStatus": "UNKNOWN",
+        "statusUpdatedAt": null,
+        "syncStatus": "unassigned", // ko dùng 
+        "createdAt": "2026-12-04T01:00:00Z"
+    }
+- GET /api/device: Lấy toàn bộ thiết bị của người dùng - JWT
+    Request: Không có body.
+    Response – HTTP 200: Mảng DeviceResponseDto[].
+
+- GET /api/device/unassigned: Lấy danh sách thiết bị chưa liêt kết với MCU - JWT
+    Request: Không có body.
+    Response – HTTP 200: Mảng DeviceResponseDto[] chứa các thiết bị chưa được liên kết.
+
+- GET /api/device/{id}: Lấy chi tiết thiết bị – JWT
+    Request: id – định danh thiết bị.
+    Response – HTTP 200: DeviceResponseDto.
+- PATCH /api/device/{id}: Cập nhật thông tin thiết bị - JWT (ko cho cập nhật trạng thái thiết bị)
+    Request: 
+    {
+        "deviceName": "Đèn trần",
+        "description": "Đèn trần phòng khách tầng 3",
+        "deviceTypeId": 1
+    }
+- DELETE /api/device/{id}: Xóa thiết bị – JWT
+    Request: id – định danh thiết bị.
+    Response – HTTP 204: Không có body.
+
+8. Lấy danh mục thiết bị (1/36/46 - DeviceCatalogController.cs)
+- GET /api/device/catalog: Lấy thông tin thiết bị phục vụ NLP Server - JWT
+    Request: Không có body.
+    Response – HTTP 200 (DeviceCatalog):
+    {
+        "deviceCount": 1,
+        "devices": [
+            {
+                "deviceId": 7,
+                "deviceName": "Đèn phòng khách",
+                "deviceType": "light",
+                "microcontrollerId": 1,
+                "microcontrollerType": "esp32",
+                "macAddress": "D8BFC0800FA0",
+                "gpio": 25,
+                "currentStatus": "ON",
+                "syncStatus": "synced",
+                "tagGroups": [
+                    ["đèn", "bóng đèn"],
+                    ["phòng khách"],
+                    ["tầng 2", "lầu 2"]
+                ]
+            }
+        ]
+    }
+
+9. Quản lý thẻ thiết bị (3/39/46 API - DeviceTagGroupController.cs, TagGroupController.cs)
+- GET /api/device/{deviceId}/tags: Lấy các nhóm thẻ của thiết bị - JWT
+    Request: deviceId – định danh thiết bị.
+    Response – HTTP 200 (TagGroupResponseDto[]):
+    [
+        {
+            "tagGroupId": 1,
+            "tags": ["đèn", "bóng đèn"]
+        },
+        {
+            "tagGroupId": 2,
+            "tags": ["phòng khách"]
+        }
+    ]
+
+- PUT /api/device/{deviceId}/tags: Thay thế tập thẻ của thiết bị - JWT
+    Request:
+    {
+        "tags": [
+            "đèn",
+            "phòng khách",
+            "tầng 2"
+        ]
+    }
+    Response – HTTP 200:
+    [
+        {
+            "tagGroupId": 1,
+            "tags": ["đèn", "bóng đèn"]
+        },
+        {
+            "tagGroupId": 2,
+            "tags": ["phòng khách"]
+        },
+        {
+            "tagGroupId": 3,
+            "tags": ["tầng 2"]
+        }
+    ]
+
+- GET /api/taggroup: Lấy nhóm bộ nhóm thẻ của người dùng - JWT (hơi thừa, dùng cái đầu tiên cũng được) - vẫn giữ nguyên
+    Request: Không có body.
+    Response – HTTP 200: Mảng TagGroupResponseDto[].
+
+10. Quản lý lịch hoạt động (1/40/46 - ScheduleController.cs)
+- GET /api/device/{deviceId}/schedule: lấy lịch hoạt động của thiết bị - JWT
+    Request: deviceId – định danh thiết bị.
+    Response – HTTP 200 (ScheduleResponseDto):
+    {
+        "id": 12,
+        "deviceId": 7,
+        "action": "on",
+        "scheduledDelay": 600,
+        "duration": 1800,
+        "scheduledStartAt": null,
+        "scheduledEndAt": null,
+        "expiresAt": 1796348400,
+        "isExpired": false,
+        "createdAt": "2026-12-04T01:00:00Z",
+        "updatedAt": "2026-12-04T01:00:00Z"
+    }
+11. Đồng bộ dữ liệu thiết bị ( 3/43/46 API - InternalSyncController.cs)
+- PATCH /api/internal/devices/{deviceId}/binding: cập nhật liên kết thiết bị với MCU - Internal
+    request:
+    {
+        "userId": 1,
+        "microcontrollerId": 1,
+        "gpio": 25
+    }
+    hoặc muốn xóa liên kết thì
+    {
+        "userId": 1,
+        "microcontrollerId": null,
+        "gpio": null
+    }
+
+    Response – HTTP 200 (BindingResult):
+    {
+        "deviceId": 7,
+        "oldMicrocontrollerId": null,
+        "oldGpio": null,
+        "microcontrollerId": 1,
+        "gpio": 25,
+        "syncStatus": "synced"
+    }
+
+- PUT /api/internal/devices/{deviceId}/status: Cập nhật trạng thái thiết bị - Internal
+    Request:
+    {
+        "userId": 1,
+        "microcontrollerId": 1,
+        "gpio": 25,
+        "syncStatus": "synced",
+        "currentStatus": "ON"
+    }
+    
+    Response – HTTP 200 (DeviceStatusResult):
+    {
+        "deviceId": 7,
+        "syncStatus": "synced",
+        "currentStatus": "ON",
+        "statusUpdatedAt": "2026-12-04T01:00:00Z"
+    }
+
+- POST /api/internal/microcontrollers/{mcuId}/refresh: Đối chiếu và cập nhật trạng thái thiết bị trên MCU - Internal
+    Request:
+    {
+        "userId": 1,
+        "hardwareId": "D8BFC0800FA0",
+        "deviceCount": 2,
+        "gpios": [25, 26],
+        "deviceTypes": ["light", "fan"],
+        "deviceNames": ["Đèn phòng khách", "Quạt trần"],
+        "deviceStatus": ["ON", "OFF"]
+    }
+
+    Response – HTTP 200 (RefreshResult):
+    {
+        "microcontrollerId": 1,
+        "matchedDeviceIds": [7, 8],
+        "mismatchedDeviceIds": [],
+        "unknownGpios": [],
+        "refreshedAt": "2026-12-04T01:00:00Z"
+    }
+
+12. Đồng bộ lịch hoạt động (2/45/46 API - InternalScheduleControllers.cs)
+- POST /api/internal/devices/{deviceId}/schedule/confirm: Lưu lịch sau khi MCU xác nhận tạo thành công - internal
+    request:
+    {
+        "userId": 1,
+        "microcontrollerId": 1,
+        "gpio": 25,
+        "commandId": "CMD_001",
+        "commandSentAt": 1796346000,
+        "action": "on",
+        "scheduledDelay": 600,
+        "duration": 1800,
+        "scheduledStartAt": null,
+        "scheduledEndAt": null
+    }
+    Response – HTTP 200: ScheduleResponseDto 
+
+- POST /api/internal/devices/{deviceId}/schedule/cancel-confirm: Xóa lịch sau khi MCU xác nhận hủy thành công - Internal
+    Request:
+    {
+        "userId": 1,
+        "microcontrollerId": 1,
+        "gpio": 25,
+        "scheduleId": 12,
+        "commandId": "CMD_002"
+    }
+    Response – HTTP 204: Không có body.
+
+13 Khôi phục dữ liệu vi điều khiển (1/46/46 API InternalRestoreController.cs)
+- GET /api/internal/microcontrollers/{mac}/restore?type=esp32: Lấy cấu hình thiết bị và lịch để khôi phục MCU – Internal
+    Request:GET /api/internal/microcontrollers/D8BFC0800FA0/restore?type=esp32
+    Response – HTTP 200:
+    {
+        "microcontroller": {
+            "id": 1,
+            "userId": 1,
+            "macAddress": "D8BFC0800FA0",
+            "type": "esp32"
+        },
+        "devices": [
+            {
+                "deviceId": 7,
+                "microcontrollerId": 1,
+                "gpio": 25,
+                "deviceType": "light",
+                "deviceName": "Đèn phòng khách",
+                "syncStatus": "synced",
+                "currentStatus": "ON",
+                "schedule": {
+                    "id": 12,
+                    "deviceId": 7,
+                    "action": "on",
+                    "scheduledDelay": 600,
+                    "duration": 1800,
+                    "scheduledStartAt": null,
+                    "scheduledEndAt": null,
+                    "expiresAt": 1796348400,
+                    "isExpired": false
+                }
+            }
+        ]
+    }
+
+
+II. Nhóm API của NLP Server (12 API)
+1. Quản lý liên kết thiết bị (2/2/12 API - binding.py)
+- POST /api/devices/{deviceId}/binding: Liên kết thiết bị với MCU và GPIO - JWT
+    Request:
+    {
+        "microcontrollerId": 1,
+        "gpio": 25
+    }
+    Response
+    {
+        "state": "success",
+        "commandId": "CMD_001",
+        "binding": {
+            "deviceId": 7,
+            "oldMicrocontrollerId": null,
+            "oldGpio": null,
+            "microcontrollerId": 1,
+            "gpio": 25,
+            "syncStatus": "synced"
+        }
+    }
+- DELETE /api/devices/{deviceId}/binding: Tháo liên kết thiết bị khỏi MCU - JWT
+    Request: deviceId – định danh thiết bị.
+    Response – HTTP 200:
+    {
+        "state": "success",
+        "commandId": "CMD_002",
+        "binding": {
+            "deviceId": 7,
+            "oldMicrocontrollerId": 1,
+            "oldGpio": 25,
+            "microcontrollerId": null,
+            "gpio": null,
+            "syncStatus": "unassigned"
+        }
+    }
+
+2. Điều khiển thiết bị thủ công (1/3/12 API - control.py)
+- POST /api/devices/{deviceId}/control: gửi lệnh điều khiển thiết bị - JWT
+    Request:
+    {
+        "action": "ON"
+    }
+    Response - HTTP 200:
+    {
+        "state": "success",
+        "commandId": "CMD_003",
+        "deviceId": 7,
+        "currentStatus": "ON",
+        "registry": {
+            "deviceId": 7,
+            "syncStatus": "synced",
+            "currentStatus": "ON",
+            "statusUpdatedAt": "2026-12-04T01:00:00Z"
+        }
+    }
+
+3. Quản lý lịch hoạt động (2/5/12 API - schedule.py)
+- POST /api/devices/{deviceId}/schedule: Tạo lịch điều khiển thiết bị - JWT
+    {
+        "action": "on",
+        "scheduledDelay": 600,
+        "duration": 1800,
+        "scheduledStartAt": null,
+        "scheduledEndAt": null
+    }
+
+    Response 
+    {
+        "state": "success",
+        "commandId": "CMD_004",
+        "deviceId": 7,
+        "schedule": {
+            "id": 12,
+            "deviceId": 7,
+            "action": "on",
+            "scheduledDelay": 600,
+            "duration": 1800,
+            "scheduledStartAt": null,
+            "scheduledEndAt": null,
+            "expiresAt": 1796348400,
+            "isExpired": false,
+            "createdAt": "2026-12-04T01:00:00Z",
+            "updatedAt": "2026-12-04T01:00:00Z"
+        }
+    }
+- DELETE /api/devices/{deviceId}/schedule: Hủy lịch điều khiển thiết bị – JWT
+    Request: deviceId – định danh thiết bị.
+    Response - HTTP 200:
+    {
+        "state": "success",
+        "deviceId": 7,
+        "scheduleId": 12,
+        "commandId": "CMD_005",
+        "message": "ESP32 đã tiếp nhận lệnh hủy; Registry đã xóa Schedule."
+    }
+
+4. Điều khiển bằng ngôn ngữ tự nhiên (2/7/12 API - natural.py)
+- POST /api/commands/natural/parse: Phân tích câu lệnh bằng mô hình NLP - Public
+    Request:
+    {
+        "text": "10 phút nữa bật đèn phòng khách trong 30 phút"
+    }
+
+    Response – HTTP 200 (ParsedCommand):
+    {
+        "text": "10 phút nữa bật đèn phòng khách trong 30 phút",
+        "intent": "TURN_ON",
+        "deviceTags": [
+            "đèn",
+            "phòng khách"
+        ],
+        "timeEntities": [
+            {
+                "type": "SCHEDULED_DELAY",
+                "text": "10 phút"
+            },
+            {
+                "type": "DURATION",
+                "text": "30 phút"
+            }
+        ],
+        "predictor": "phobert"
+    }
+
+- POST /api/commands/natural/execute: Phân tích và thực thi câu lệnh ngôn ngữ tự nhiên -JWT
+    Request:
+    {
+        "text": "Bật đèn phòng khách"
+    }
+
+    Response - HTTP 200: 
+    {
+        "text": "Bật đèn phòng khách",
+        "predictor": "phobert",
+        "intent": "TURN_ON",
+        "deviceTags": ["đèn", "phòng khách"],
+        "state": "success",
+        "totalDevices": 1,
+        "successCount": 1,
+        "failedCount": 0,
+        "results": [
+            {
+                "state": "success",
+                "device": {
+                    "deviceId": 7,
+                    "deviceName": "Đèn phòng khách",
+                    "deviceType": "light",
+                    "microcontrollerId": 1,
+                    "gpio": 25
+                },
+                "operation": "device_controlled",
+                "commandId": "CMD_006",
+                "currentStatus": "ON"
+            }
+        ]
+    }
+
+5. Làm mới trạng thái và đồng bộ thiết bị (2/9/12 API - refresh.py)
+- POST /api/microcontrollers/refresh: làm mới trạng thái MCU và thiết bị - JWT
+    Request: Không có body.
+    Response – HTTP 200:
+    {
+        "state": "success",
+        "totalMcus": 1,
+        "successCount": 1,
+        "failedCount": 0,
+        "results": [
+            {
+                "mcuId": 1,
+                "state": "success",
+                "message": "Đã cập nhật trạng thái MCU.",
+                "matchedDeviceIds": [7, 8],
+                "mismatchedDeviceIds": [],
+                "unknownGpios": []
+            }
+        ]
+    }
+
+
+- POST /api/microcontrollers/reconcile: Xử lý sai lệch liên kết thiết bị giữa Registry và MCU – JWT
+    Request: ko có body
+    Response: HTTP 200
+    {
+        "state": "success",
+        "totalMcus": 1,
+        "successCount": 1,
+        "partialCount": 0,
+        "failedCount": 0,
+        "results": [
+            {
+                "mcuId": 1,
+                "state": "success",
+                "message": "Đã xử lý cấu hình MCU.",
+                "actions": [
+                    {
+                        "command": "DELETE",
+                        "gpio": 26
+                    },
+                    {
+                        "command": "CREATE",
+                        "gpio": 25
+                    }
+                ],
+                "skipped": [],
+                "refresh": {
+                    "mcuId": 1,
+                    "state": "success",
+                    "message": "Đã cập nhật trạng thái MCU.",
+                    "matchedDeviceIds": [7],
+                    "mismatchedDeviceIds": [],
+                    "unknownGpios": []
+                }
+            }
+        ]
+    }
+
+6. Đồng bộ lịch hoạt động (1/10/12 API - Schedule.py)
+- POST /api/devices/schedules/sync: Kiểu tra và khôi phục lịch hoạt động - JWT
+    Request:
+    {
+        "apply": false // Chỉ kiểm tra, không thay đổi lịch
+    }
+
+    Response - HTTP 200:
+    {
+        "state": "success",
+        "mode": "preview",
+        "totalMcus": 1,
+        "successCount": 1,
+        "results": [
+            {
+                "mcuId": 1,
+                "state": "success",
+                "message": "",
+                "items": [
+                    {
+                        "deviceId": 7,
+                        "gpio": 25,
+                        "state": "matched",
+                        "message": "Schedule đang khớp."
+                    }
+                ]
+            }
+        ]
+    }
+
+7. Lấy danh mục thiết bị (1/11/12 API - catalog.py)
+- GET /api/devices/catalog: Lấy danh mục thiết bị từ Device Registry Server – JWT
+    Request: Không có body.
+    Response - HTTP 200:
+    {
+        "deviceCount": 1,
+        "devices": [
+            {
+                "deviceId": 7,
+                "deviceName": "Đèn phòng khách",
+                "deviceType": "light",
+                "microcontrollerId": 1,
+                "microcontrollerType": "esp32",
+                "macAddress": "D8BFC0800FA0",
+                "gpio": 25,
+                "currentStatus": "ON",
+                "syncStatus": "synced",
+                "tagGroups": [
+                    ["đèn", "bóng đèn"],
+                    ["phòng khách"]
+                ]
+            }
+        ]
+    }
+
+8. Kiểm tra trạng thái Server (1 API – main.py)
+GET /health: Kiểm tra trạng thái NLP Server và mô hình – Public
+
+
+III. Nhóm giao tiếp của giao thức MQTT (8 loại )
+- Cấu trúc tổng quát : iot/{mcu_type}/{version}/{mac}/{direction}/{type}
+- lần lượt: loại mcu, phiên bản API, định danh của mcu, nguồn (từ server hay esp32), loại topic
+ví dụ:
+iot/esp32/v1/D8BFC0800FA0/FROM_SV/command
+iot/esp32/v1/D8BFC0800FA0/FROM_ESP32/command
+iot/esp32/v1/D8BFC0800FA0/FROM_SV/configuration
+iot/esp32/v1/D8BFC0800FA0/FROM_ESP32/configuration
+
+1. Tạo thiết bị
+Hướng truyền: NLP Server → MCU → NLP Server.
+
+Request – CREATE_DEVICE_REQUEST:
+{
+    "command": "CREATE_DEVICE_REQUEST",
+    "command_id": "CMD_001",
+    "microcontroller_id": "D8BFC0800FA0",
+    "gpio": 25,
+    "device_type": "light",
+    "device_name": "Đèn phòng khách",
+    "send_time": "2026-12-04T01:00:00Z"
+}
+
+Response – CREATE_DEVICE_RESPONSE:
+{
+    "command": "CREATE_DEVICE_RESPONSE",
+    "command_id": "CMD_001",
+    "microcontroller_id": "D8:BF:C0:80:0F:A0",
+    "gpio": 25,
+    "status": "success",
+    "message": "",
+    "send_time": "2026-12-04T01:00:00Z"
+}
+
+
+2. Xóa thiết bị (DELETE_DEVICE)
+Hướng truyền: NLP Server → MCU → NLP Server.
+
+Request – DELETE_DEVICE_REQUEST:
+{
+    "command": "DELETE_DEVICE_REQUEST",
+    "command_id": "CMD_002",
+    "microcontroller_id": "D8BFC0800FA0",
+    "gpio": 25,
+    "device_type": "light",
+    "device_name": "Đèn phòng khách",
+    "send_time": "2026-12-04T01:00:00Z"
+}
+
+Response – DELETE_DEVICE_RESPONSE:
+{
+    "command": "DELETE_DEVICE_RESPONSE",
+    "command_id": "CMD_002",
+    "microcontroller_id": "D8:BF:C0:80:0F:A0",
+    "gpio": 25,
+    "status": "success",
+    "message": "",
+    "send_time": "2026-12-04T01:00:00Z"
+}
+
+3. Làm mới trạng thái thiết bị (REFRESH_DEVICE)
+Hướng truyền: NLP Server → MCU → NLP Server.
+
+Request – REFRESH_DEVICE_REQUEST:
+{
+    "command": "REFRESH_DEVICE_REQUEST",
+    "command_id": "CMD_003",
+    "microcontroller_id": "D8BFC0800FA0",
+    "send_time": "2026-12-04T01:00:00Z"
+}
+
+Response – REFRESH_DEVICE_RESPONSE:
+{
+    "command": "REFRESH_DEVICE_RESPONSE",
+    "command_id": "CMD_003",
+    "microcontroller_id": "D8:BF:C0:80:0F:A0",
+    "status": "success",
+    "message": "",
+    "device_count": 2,
+    "gpios": [25, 26],
+    "device_types": ["light", "fan"],
+    "device_names": ["Đèn phòng khách", "Quạt trần"],
+    "device_status": ["on", "off"],
+    "send_time": "2026-12-04T01:00:00Z"
+}
+
+4. Điều khiển thiết bị (DEVICE_CONTROL)
+Hướng truyền: NLP Server → MCU → NLP Server.
+
+Request – DEVICE_CONTROL_REQUEST:
+{
+    "command": "DEVICE_CONTROL_REQUEST",
+    "command_id": "CMD_004",
+    "microcontroller_id": "D8BFC0800FA0",
+    "gpio": 25,
+    "detail": {
+        "action": "on",
+        "duration": 1800,
+        "scheduled_delay": 600,
+        "scheduled_start_at": null,
+        "scheduled_end_at": null
+    },
+    "send_time": "2026-12-04T01:00:00Z"
+}
+
+Response – DEVICE_CONTROL_RESPONSE:
+{
+    "command": "DEVICE_CONTROL_RESPONSE",
+    "command_id": "CMD_004",
+    "microcontroller_id": "D8:BF:C0:80:0F:A0",
+    "gpio": 25,
+    "status": "success",
+    "message": "",
+    "send_time": "2026-12-04T01:00:00Z"
+}
+
+5. Lấy thông tin lịch hoạt động (REFRESH_SCHEDULE)
+Hướng truyền: NLP Server → MCU → NLP Server.
+
+Request – REFRESH_SCHEDULE_REQUEST:
+{
+    "command": "REFRESH_SCHEDULE_REQUEST",
+    "command_id": "CMD_006",
+    "microcontroller_id": "D8BFC0800FA0",
+    "send_time": "2026-12-04T01:00:00Z"
+}
+
+Response – REFRESH_SCHEDULE_RESPONSE:
+{
+    "command": "REFRESH_SCHEDULE_RESPONSE",
+    "command_id": "CMD_006",
+    "microcontroller_id": "D8:BF:C0:80:0F:A0",
+    "status": "success",
+    "message": "",
+    "send_time": "2026-12-04T01:00:00Z",
+    "time_valid": true,
+    "current_time": 1796346000,
+    "schedules": [
+        {
+            "gpio": 25,
+            "active": true,
+            "phase": 1,
+            "start_at": 1796346600,
+            "end_at": 1796348400,
+            "start_status": "on",
+            "end_status": "off"
+        }
+    ]
+}
+
+6. Đồng bộ thời gian (REFRESH_TIME)
+Hướng truyền: MCU → NLP Server → MCU.
+
+Request – REFRESH_TIME_REQUEST:
+{
+    "command": "REFRESH_TIME_REQUEST",
+    "command_id": "00011",
+    "microcontroller_id": "D8:BF:C0:80:0F:A0"
+}
+
+Response – REFRESH_TIME_RESPONSE
+{
+    "command": "REFRESH_TIME_RESPONSE",
+    "command_id": "00011",
+    "microcontroller_id": "D8BFC0800FA0",
+    "current_time": 1796346000
+}
+
+7. Xác nhận đồng bộ thời gian (REFRESH_TIME_ACK)
+Hướng truyền: MCU → NLP Server.
+
+Input – REFRESH_TIME_ACK:
+{
+    "command": "REFRESH_TIME_ACK",
+    "command_id": "00011",
+    "microcontroller_id": "D8:BF:C0:80:0F:A0",
+    "status": "success",
+    "message": "",
+    "current_time": 1796346000
+}
+Output: Không gửi thêm MQTT Response. NLP Server kiểm tra command_id và ghi nhận kết quả đồng bộ thời gian.
+Đây là thông điệp xác nhận của quá trình đồng bộ thời gian, không phải một cặp Request–Response độc lập.
+
+8. Khôi phục thiết bị và lịch (RESTORE_STATE)
+Hướng truyền dự kiến: MCU → NLP Server → MCU.
+
+Request – RESTORE_STATE_REQUEST:
+{
+    "command": "RESTORE_STATE_REQUEST",
+    "command_id": "RESTORE_001",
+    "microcontroller_id": "D8BFC0800FA0"
+}
+
+Response – RESTORE_STATE_RESPONSE:
+{
+    "command": "RESTORE_STATE_RESPONSE",
+    "command_id": "RESTORE_001",
+    "microcontroller_id": "D8BFC0800FA0",
+    "status": "success",
+    "message": "Devices and schedules restored"
+}

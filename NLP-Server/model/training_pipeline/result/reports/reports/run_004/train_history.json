@@ -1,0 +1,362 @@
+[
+    {
+        "head_name": "intent",
+        "epoch": 1,
+        "train_loss": 0.9794128158603084,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/intent/epoch_001.pt"
+    },
+    {
+        "head_name": "intent",
+        "epoch": 2,
+        "train_loss": 0.49692677482371655,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/intent/epoch_002.pt"
+    },
+    {
+        "head_name": "intent",
+        "epoch": 3,
+        "train_loss": 0.3393330848602495,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/intent/epoch_003.pt"
+    },
+    {
+        "head_name": "intent",
+        "epoch": 4,
+        "train_loss": 0.2565437992165335,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/intent/epoch_004.pt"
+    },
+    {
+        "head_name": "intent",
+        "epoch": 5,
+        "train_loss": 0.20925191800320855,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/intent/epoch_005.pt"
+    },
+    {
+        "head_name": "intent",
+        "epoch": 6,
+        "train_loss": 0.17482498285427117,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/intent/epoch_006.pt"
+    },
+    {
+        "head_name": "intent",
+        "epoch": 7,
+        "train_loss": 0.14895270624362236,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/intent/epoch_007.pt"
+    },
+    {
+        "head_name": "intent",
+        "epoch": 8,
+        "train_loss": 0.1316999466890893,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/intent/epoch_008.pt"
+    },
+    {
+        "head_name": "intent",
+        "epoch": 9,
+        "train_loss": 0.11721229232288556,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/intent/epoch_009.pt"
+    },
+    {
+        "head_name": "intent",
+        "epoch": 10,
+        "train_loss": 0.1066070034272646,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/intent/epoch_010.pt"
+    },
+    {
+        "head_name": "intent",
+        "epoch": 11,
+        "train_loss": 0.0963324259914335,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/intent/epoch_011.pt"
+    },
+    {
+        "head_name": "intent",
+        "epoch": 12,
+        "train_loss": 0.08974465081619373,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/intent/epoch_012.pt"
+    },
+    {
+        "head_name": "intent",
+        "epoch": 13,
+        "train_loss": 0.08304167088391651,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/intent/epoch_013.pt"
+    },
+    {
+        "head_name": "intent",
+        "epoch": 14,
+        "train_loss": 0.07732345258374997,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/intent/epoch_014.pt"
+    },
+    {
+        "head_name": "intent",
+        "epoch": 15,
+        "train_loss": 0.07190587917766679,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/intent/epoch_015.pt"
+    },
+    {
+        "head_name": "intent",
+        "epoch": 16,
+        "train_loss": 0.0658113992704241,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/intent/epoch_016.pt"
+    },
+    {
+        "head_name": "intent",
+        "epoch": 17,
+        "train_loss": 0.06054566480342101,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/intent/epoch_017.pt"
+    },
+    {
+        "head_name": "intent",
+        "epoch": 18,
+        "train_loss": 0.058199057283926624,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/intent/epoch_018.pt"
+    },
+    {
+        "head_name": "intent",
+        "epoch": 19,
+        "train_loss": 0.05638382690683089,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/intent/epoch_019.pt"
+    },
+    {
+        "head_name": "intent",
+        "epoch": 20,
+        "train_loss": 0.05186146787862686,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/intent/epoch_020.pt"
+    },
+    {
+        "head_name": "tag",
+        "epoch": 1,
+        "train_loss": 0.1667250873507762,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/tag/epoch_001.pt"
+    },
+    {
+        "head_name": "tag",
+        "epoch": 2,
+        "train_loss": 0.030596888740249097,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/tag/epoch_002.pt"
+    },
+    {
+        "head_name": "tag",
+        "epoch": 3,
+        "train_loss": 0.017201829887395378,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/tag/epoch_003.pt"
+    },
+    {
+        "head_name": "tag",
+        "epoch": 4,
+        "train_loss": 0.011595790932971152,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/tag/epoch_004.pt"
+    },
+    {
+        "head_name": "tag",
+        "epoch": 5,
+        "train_loss": 0.008760854871135308,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/tag/epoch_005.pt"
+    },
+    {
+        "head_name": "tag",
+        "epoch": 6,
+        "train_loss": 0.006833838230704293,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/tag/epoch_006.pt"
+    },
+    {
+        "head_name": "tag",
+        "epoch": 7,
+        "train_loss": 0.00569954307985713,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/tag/epoch_007.pt"
+    },
+    {
+        "head_name": "tag",
+        "epoch": 8,
+        "train_loss": 0.00473283053492178,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/tag/epoch_008.pt"
+    },
+    {
+        "head_name": "tag",
+        "epoch": 9,
+        "train_loss": 0.0040512567148391,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/tag/epoch_009.pt"
+    },
+    {
+        "head_name": "tag",
+        "epoch": 10,
+        "train_loss": 0.0034704256710025774,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/tag/epoch_010.pt"
+    },
+    {
+        "head_name": "tag",
+        "epoch": 11,
+        "train_loss": 0.0029661599403587925,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/tag/epoch_011.pt"
+    },
+    {
+        "head_name": "tag",
+        "epoch": 12,
+        "train_loss": 0.0025451648196087627,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/tag/epoch_012.pt"
+    },
+    {
+        "head_name": "tag",
+        "epoch": 13,
+        "train_loss": 0.002313797770022772,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/tag/epoch_013.pt"
+    },
+    {
+        "head_name": "tag",
+        "epoch": 14,
+        "train_loss": 0.002081192830550466,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/tag/epoch_014.pt"
+    },
+    {
+        "head_name": "tag",
+        "epoch": 15,
+        "train_loss": 0.0018869692931806372,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/tag/epoch_015.pt"
+    },
+    {
+        "head_name": "tag",
+        "epoch": 16,
+        "train_loss": 0.0016848368809392056,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/tag/epoch_016.pt"
+    },
+    {
+        "head_name": "tag",
+        "epoch": 17,
+        "train_loss": 0.001573286170586278,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/tag/epoch_017.pt"
+    },
+    {
+        "head_name": "tag",
+        "epoch": 18,
+        "train_loss": 0.001429562456273696,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/tag/epoch_018.pt"
+    },
+    {
+        "head_name": "tag",
+        "epoch": 19,
+        "train_loss": 0.0011679989266194786,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/tag/epoch_019.pt"
+    },
+    {
+        "head_name": "tag",
+        "epoch": 20,
+        "train_loss": 0.0012321802042409874,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/tag/epoch_020.pt"
+    },
+    {
+        "head_name": "time",
+        "epoch": 1,
+        "train_loss": 0.24789738384807228,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/time/epoch_001.pt"
+    },
+    {
+        "head_name": "time",
+        "epoch": 2,
+        "train_loss": 0.0613813866503825,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/time/epoch_002.pt"
+    },
+    {
+        "head_name": "time",
+        "epoch": 3,
+        "train_loss": 0.03714274331003873,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/time/epoch_003.pt"
+    },
+    {
+        "head_name": "time",
+        "epoch": 4,
+        "train_loss": 0.026175396774041407,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/time/epoch_004.pt"
+    },
+    {
+        "head_name": "time",
+        "epoch": 5,
+        "train_loss": 0.02000229454993988,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/time/epoch_005.pt"
+    },
+    {
+        "head_name": "time",
+        "epoch": 6,
+        "train_loss": 0.01589557875632747,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/time/epoch_006.pt"
+    },
+    {
+        "head_name": "time",
+        "epoch": 7,
+        "train_loss": 0.0131012682228723,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/time/epoch_007.pt"
+    },
+    {
+        "head_name": "time",
+        "epoch": 8,
+        "train_loss": 0.010865820862201168,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/time/epoch_008.pt"
+    },
+    {
+        "head_name": "time",
+        "epoch": 9,
+        "train_loss": 0.00950912416586394,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/time/epoch_009.pt"
+    },
+    {
+        "head_name": "time",
+        "epoch": 10,
+        "train_loss": 0.008168545499151955,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/time/epoch_010.pt"
+    },
+    {
+        "head_name": "time",
+        "epoch": 11,
+        "train_loss": 0.00715338782168142,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/time/epoch_011.pt"
+    },
+    {
+        "head_name": "time",
+        "epoch": 12,
+        "train_loss": 0.006425687914966322,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/time/epoch_012.pt"
+    },
+    {
+        "head_name": "time",
+        "epoch": 13,
+        "train_loss": 0.005579778389616773,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/time/epoch_013.pt"
+    },
+    {
+        "head_name": "time",
+        "epoch": 14,
+        "train_loss": 0.0049445365074067904,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/time/epoch_014.pt"
+    },
+    {
+        "head_name": "time",
+        "epoch": 15,
+        "train_loss": 0.004787649641090411,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/time/epoch_015.pt"
+    },
+    {
+        "head_name": "time",
+        "epoch": 16,
+        "train_loss": 0.00410155677096414,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/time/epoch_016.pt"
+    },
+    {
+        "head_name": "time",
+        "epoch": 17,
+        "train_loss": 0.003826656867321754,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/time/epoch_017.pt"
+    },
+    {
+        "head_name": "time",
+        "epoch": 18,
+        "train_loss": 0.0035015738494876924,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/time/epoch_018.pt"
+    },
+    {
+        "head_name": "time",
+        "epoch": 19,
+        "train_loss": 0.0032677175158671696,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/time/epoch_019.pt"
+    },
+    {
+        "head_name": "time",
+        "epoch": 20,
+        "train_loss": 0.0029854969288821277,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_004/time/epoch_020.pt"
+    }
+]

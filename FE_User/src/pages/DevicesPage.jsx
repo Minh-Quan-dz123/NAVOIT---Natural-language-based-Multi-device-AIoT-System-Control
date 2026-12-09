@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 import {
     getMyDevices,
@@ -19,7 +19,6 @@ import { getDeviceTypes } from "../api/deviceTypeApi";
 const emptyForm = {
     deviceName: "",
     deviceTypeId: "",
-    description: "",
 };
 
 export default function DevicesPage() 
@@ -27,6 +26,7 @@ export default function DevicesPage()
     // 1. DỮ LIỆU
     const [devices, setDevices] = useState([]);
     const [deviceTypes, setDeviceTypes] = useState([]);
+    const navigate = useNavigate();
 
     const [form, setForm] = useState(emptyForm);
     const [editingId, setEditingId] = useState(null);
@@ -184,14 +184,23 @@ export default function DevicesPage()
     }
 
     // 4. CHỌN DEVICE ĐỂ SỬA
-    function handleEdit(device) 
+    function handleEdit(device)
     {
         clearMessages();
+
+        // Device đã gắn MCU không sửa tên và loại.
+        // Chuyển sang trang quản lý Description, Tags.
+        if (device.microcontrollerId != null)
+        {
+            navigate(`/device/${device.id}`);
+            return;
+        }
+
         setEditingId(device.id);
+
         setForm({
             deviceName: device.deviceName || "",
             deviceTypeId: String(device.deviceTypeId),
-            description: device.description || "",
         });
 
         window.scrollTo({
@@ -202,86 +211,85 @@ export default function DevicesPage()
 
     // 5. THÊM / SỬA DEVICE
 
-    async function handleSubmit(event) 
+    async function handleSubmit(event)
     {
         event.preventDefault();
+
         clearMessages();
 
         const name = form.deviceName.trim();
-        const description = form.description.trim();
+
         const typeId = Number(form.deviceTypeId);
 
         const isEditing = editingId !== null;
 
-        // Khi chưa gắn MCU, người dùng nhập đầy đủ
-        // tên và loại thiết bị.
-        if (!isBound && !name) 
+        if (!name)
         {
             setError("Vui lòng nhập tên thiết bị.");
             return;
         }
 
-        if (!isBound && !typeId) 
+        if (!typeId)
         {
             setError("Vui lòng chọn loại thiết bị.");
             return;
         }
 
-        if (name.length > 150) 
+        if (name.length > 150)
         {
-            setError("Tên thiết bị không được quá 150 ký tự.");
-            return;
-        }
-
-        if (description.length > 2000) 
-        {
-            setError("Mô tả không được quá 2000 ký tự.");
+            setError(
+                "Tên thiết bị không được quá 150 ký tự."
+            );
             return;
         }
 
         setSaving(true);
 
-        try 
+        try
         {
-            if (isEditing) 
+            if (isEditing)
             {
-                // Mô tả có thể sửa ngay cả khi Device
-                // đã gắn MCU vì nó chỉ lưu trên Registry.
-                const changes = {description,};
-                if (!isBound) 
-                {
-                    changes.deviceName = name;
-                    changes.deviceTypeId = typeId;
-                }
+                await updateDevice(editingId, {
+                    deviceName: name,
+                    deviceTypeId: typeId,
+                });
 
-                await updateDevice(editingId, changes);
-            } 
-            else 
-            {
-                // Tạo Device chưa gắn MCU/GPIO.
-                await createDevice(typeId, name, description);
-            }
+                resetForm();
 
-            resetForm();
-
-            setSuccess(isEditing ? "Cập nhật thiết bị thành công.": "Tạo thiết bị thành công.");
-            try 
-            {
-                await reloadDevices();
-            } 
-            catch 
-            {
-                setError(
-                    "Đã lưu nhưng chưa tải lại được danh sách. " +
-                    "Hãy tải lại trang."
+                setSuccess(
+                    "Cập nhật thiết bị thành công."
                 );
+
+                try
+                {
+                    await reloadDevices();
+                }
+                catch
+                {
+                    setError(
+                        "Đã lưu nhưng chưa tải lại được danh sách."
+                    );
+                }
             }
-        } 
-        catch (err) 
+            else
+            {
+                // Tạo Device trước, chưa có Description.
+                const created = await createDevice(
+                    typeId,
+                    name,
+                    null
+                );
+
+                // Chuyển sang trang chi tiết để người dùng
+                // thêm Description hoặc Tags.
+                navigate(`/device/${created.id}`);
+            }
+        }
+        catch (err)
         {
             setError(err.message);
-        } 
-        finally 
+        }
+        finally
         {
             setSaving(false);
         }
@@ -492,31 +500,10 @@ export default function DevicesPage()
                             </div>
                         </div>
 
-                        {/* MÔ TẢ */}
-                        <div>
-                            <label
-                                htmlFor="device-description"
-                                className="mb-2 block text-sm font-medium"
-                            >
-                                Mô tả
-                            </label>
-
-                            <textarea
-                                id="device-description"
-                                rows={4}
-                                value={form.description}
-                                onChange={(e) => updateForm( "description", e.target.value)}
-                                maxLength={2000}
-                                placeholder="Ví dụ: Đèn học trên bàn ở phòng ngủ tầng 2"
-                                disabled={busy}
-                                className={inputClass}
-                            />
-
-                            <p className="mt-2 text-xs text-gray-500">
-                                Mô tả được lưu để phục vụ chức năng
-                                Tag và NLP ở giai đoạn tiếp theo.
-                            </p>
-                        </div>
+                        {/* HƯỚNG DẪN QUẢN LÝ MÔ TẢ VÀ TAGS */}
+                        <p className="rounded-lg bg-blue-50 p-3 text-sm text-blue-700">
+                            Mô tả và Tags được quản lý tại trang chi tiết thiết bị.
+                        </p>
 
                         {/* THÔNG TIN LIÊN KẾT */}
                         {editingId === null && (
@@ -726,18 +713,29 @@ export default function DevicesPage()
 
                                             <td className="px-3 py-4">
                                                 <div className="flex flex-wrap justify-end gap-2">
+
+                                                    {/* QUẢN LÝ TAGS */}
+                                                    <Link
+                                                        to={`/device/${device.id}`}
+                                                        className="rounded-lg bg-green-100 px-3 py-2 text-green-800 hover:bg-green-200"
+                                                    >
+                                                        Quản lý Tags
+                                                    </Link>
+
+                                                    {/* SỬA DEVICE */}
                                                     <button
                                                         type="button"
-                                                        onClick={() =>handleEdit(device)}
-                                                        disabled={busy}
+                                                        onClick={() => handleEdit(device)}
+                                                        disabled={busy || device.microcontrollerId != null}
                                                         className="rounded-lg bg-amber-100 px-3 py-2 text-amber-800 hover:bg-amber-200 disabled:opacity-50"
                                                     >
                                                         Sửa
                                                     </button>
 
+                                                    {/* XÓA DEVICE */}
                                                     <button
                                                         type="button"
-                                                        onClick={() =>  handleDelete(device)}
+                                                        onClick={() => handleDelete(device)}
                                                         disabled={busy || device.microcontrollerId != null}
                                                         className="rounded-lg bg-red-100 px-3 py-2 text-red-700 hover:bg-red-200 disabled:opacity-40"
                                                         title={
@@ -746,8 +744,9 @@ export default function DevicesPage()
                                                                 : "Xóa thiết bị"
                                                         }
                                                     >
-                                                        {deletingId === device.id ? "Đang xóa...": "Xóa"}   
+                                                        {deletingId === device.id ? "Đang xóa..." : "Xóa"}
                                                     </button>
+
                                                 </div>
                                             </td>
                                         </tr>

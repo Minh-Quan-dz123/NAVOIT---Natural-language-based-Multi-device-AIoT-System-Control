@@ -1,0 +1,172 @@
+dự án triển khai quy trình huấn luyện mô hình NLP theo phương pháp
+Head - only Training, nghĩa là giữ nguyên trọng số của PhoBERT-base-v2 Encoder và chỉ
+cập nhật trọng số của ba Head: Intent, Tag và Time
+
+Quy trình huấn luyện như sau
+Huấn luyện 6 lần, mỗi lần định danh bằng một run_id và có bộ cấu hình riêng,
+bao gồm các tham số như learning_rate, batch size, số epoch và Head cần huấn luyện
+
+Quy trình huấn luyện gồm 
+1. Đọc cấu hình và khởi tạo mô hình
+2. Chuẩn bị dữ liệu thông qua Dataset và DataLoader
+3. thực hiện Forward, tính Loss, Backward và cập nhật trọng số
+4. Lưu checkpoint của từng Head sau mỗi epoch
+5. Lưu lịch sử huấn luyện
+Hàm mất mát được sử dụng là Cross-Entropy Loss, kết hợp với bộ tối ưu AdamW
+
+Các checkpoint được đánh giá trên tập validation thông qua những chỉ số 
+Head	Chỉ số đánh giá
+Intent	Accuracy, Precision, Recall, Macro F1
+Tag	Entity-level Precision, Recall, F1
+Time	Entity-level Precision, Recall, F1
+
+sau đó sẽ so sánh và lưa chọn mô hình, dự án tiến hành 6 lần huấn luyện với cấu hình
+khác nhau. Sau đó, so sánh kết quả, Validation để lựa chọn checkpoint tốt nhất cho từng Head
+
+Mô hình cuối cùng được lưu trữ dưới dạng:
+final_model/
+├── config.json
+├── label_maps.json
+├── intent.pt
+├── tag.pt
+└── time.pt
+
+kiểm thử mô hình: Sau khi chọn ra 3 bộ trọng số tốt nhất cho 3 head,
+tiến hành đánh giá mô hình trên bộ test độc lập
+
+1. chương trình huấn luyện train.py
+Chương trình này đóng vai trò điều phối toàn bộ quá trình huấn luyện mô hình.
+Chương trình cho phép lựa chọn huấn luyện một Head riêng lẻ hoặc lần lượt cả ba Head,
+quản lý cấu hình, chuẩn bị dữ liệu, khởi tạo mô hình và lưu trữ kết quả của mỗi 
+lần huấn luyện
+
+B1. Khởi tạo cấu hình huấn luyện
+config = TrainingConfig() - là lớp quản lý tập trung các tham số huấn luyện như
+1. run_name: tên định danh của lần huấn luyện
+2. head_name: Head cần huấn luyện (intent, tag, time hoặc all)
+3. epochs: số vòng huấn luyện
+4. batch_size: số mẫu dữ liệu trong mỗi batch
+5. learning_rate: tốc độ học 
+6. device: thiết bị tính toán
+7. seed: giá trị khởi tạo bộ sinh số ngẫu nhiên
+8. các đường dẫn tới dữ liệu và bảng ánh xạ nhãn và thư mục lưu kết quả
+
+B2. 
+- Xác định thiết bị tính toán, thiết lập seed
+- xác định vị trí lưu trữ kết quả
+    checkpoint_dir = Path(config.checkpoint_dir) / config.run_name
+    report_dir = Path(config.report_dir) / config.run_name
+    + checkpoint_dir: lưu trọng số mô hình, cấu hình và bảng ánh xạ nhãn.
+    + report_dir: lưu lịch sử và báo cáo huấn luyện.
+- xác định các head cần huấn luyện
+- chuẩn bị dữ liệu
+- khởi tạo mô hình
+    model = create_model(
+        config=config,
+        device=device
+    )
+- tạo thư mục và lưu thông tin cấu hình
+config.json	Các tham số được sử dụng trong lần huấn luyện
+label_maps.json	Bảng ánh xạ giữa nhãn và giá trị số nguyên
+
+B3. thực hiện huấn luyện lần lượt từng Head
+for head_name in heads:
+    head_history = train_head(
+        model=model,
+        train_loader=train_loader,
+        head_name=head_name,
+        config=config,
+        device=device
+    )
+
+    history.extend(head_history)
+hàm train_head được định nghĩa trong training/trainer.py (sẽ được trình bày cụ thể ở phần sau)
+
+B4. lưu lịch sử huấn luyện
+with open(history_path, "w", encoding="utf-8") as file:
+    json.dump(
+        history,
+        file,
+        ensure_ascii=False,
+        indent=4
+    )
+
+Sau khi huấn luyện xong mỗi Head, lịch sử huấn luyện của Head đó được bổ sung vào danh sách history và lưu vào file train_history.json
+File được cập nhật ngay sau khi hoàn thành mỗi Head, thay vì chờ toàn bộ quá trình huấn luyện kết thúc. Nhờ đó, nếu chương trình bị gián đoạn trong quá trình huấn luyện Head tiếp theo, lịch sử của những Head đã hoàn thành vẫn được lưu giữ.
+
+2. Chi tiết về trainer.py
+trainer.py trực tiếp triển khai các thuật toán huấn luyện mô hình
+chương trình tổ chức 4 thành phần chính
+configure_head()	Cấu hình Head cần huấn luyện và đóng băng các thành phần còn lại.
+compute_loss()	Tính hàm mất mát của Head đang được huấn luyện.
+train_one_epoch()	Thực hiện huấn luyện trên toàn bộ tập Train trong một epoch.
+train_head()	Quản lý quá trình huấn luyện một Head qua nhiều epoch.
+
+với hàm mất mát compute_loss() được xây dựng dưới dạng bài toán phân loại nhiều lớp
+vì vậy đồ án sử dụng hàm mất mát cross-entropy do pytorch cung cấp sẵn
+
+criterion = nn.CrossEntropyLoss(ignore_index=-100)
+Công thức Cross-Entropy Loss:
+\[
+L=-\frac{1}{N}\sum_{i=1}^{N}
+\log\left(
+\frac{e^{z_{i,y_i}}}
+{\sum_{j=1}^{C}e^{z_{i,j}}}
+\right)
+\]
+
+Trong đó:
+- \(N\): số lượng nhãn hợp lệ.
+- \(C\): số lượng lớp cần phân loại.
+- \(z_{i,j}\): logit của lớp \(j\) tại vị trí \(i\).
+- \(y_i\): nhãn thực tế tại vị trí \(i\).
+
+Tham số ignore_index=-100 được sử dụng để bỏ qua những vị trí không tham gia huấn luyện, chẳng hạn padding token, special token hoặc các subword đã được gán nhãn -100 trong quá trình tiền xử lý.
+
+b. Điều chỉnh kích thước Tensor
+Intent Head thực hiện phân loại trên toàn bộ câu, trong khi Tag Head và Time Head thực hiện phân loại trên từng token. Vì vậy, kích thước Tensor đầu ra của các Head khác nhau.
+
+Quy ước:
+- B: Batch size.
+- L: Sequence length.
+- C: Số lượng lớp của Head tương ứng.
+Head	Logits shape	Labels shape
+Intent	[B, C]	[B]
+Tag	[B, L, C]	[B, L]
+Time	[B, L, C]	[B, L]
+
+Đối với Tag và Time Head, chương trình thực hiện reshape trước khi tính Loss.
+if head_name != "intent":    num_classes = logits.size(-1)    logits = logits.reshape(-1, num_classes)    labels = labels.reshape(-1)
+
+
+c. Kiểm tra và tính Loss
+valid_count = (labels != -100).sum().item()if valid_count == 0:    return None, 0loss = criterion(logits, labels)return loss, valid_count
+
+
+
+Chương trình đếm số lượng nhãn hợp lệ trong batch. Nếu batch không chứa nhãn hợp lệ, chương trình bỏ qua batch đó để tránh phát sinh Loss không xác định.
+
+Hàm trả về hai giá trị là Loss trung bình của batch và số lượng nhãn hợp lệ, phục vụ việc thống kê Loss của toàn bộ epoch.
+
+2.3. Bộ tối ưu AdamW
+Mỗi Head được khởi tạo một Optimizer riêng:
+optimizer = torch.optim.AdamW(    head.parameters(),    lr=config.learning_rate,    weight_decay=config.weight_decay)
+
+
+
+AdamW là thuật toán tối ưu phát triển từ Adam, trong đó việc suy giảm trọng số (Weight Decay) được tách biệt khỏi cơ chế cập nhật gradient thích nghi.
+
+
+
+tiếp theo là hàm train_one_epoch()
+- huấn luyện 1 epoch tương ứng với 1 lần duyệt toàn bộ dữ liệu được cung cấp bởi training dataloader
+
+1	model.train()	Chuyển mô hình sang chế độ huấn luyện.
+2	tensor.to(device)	Chuyển dữ liệu sang CPU hoặc GPU.
+3	optimizer.zero_grad()	Xóa gradient từ batch trước.
+4	model(...)	Thực hiện Forward Pass.
+5	compute_loss()	Tính Loss của Head được chọn.
+6	torch.isfinite()	Kiểm tra Loss không phải NaN hoặc Infinity.
+7	loss.backward()	Thực hiện Backpropagation, tính gradient.
+8	optimizer.step()	Cập nhật trọng số của Head.
+9	Thống kê Loss	Ghi nhận Loss và số nhãn hợp lệ

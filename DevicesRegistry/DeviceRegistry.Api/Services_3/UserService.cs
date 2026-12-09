@@ -34,32 +34,8 @@ public class UsersService
         };
     } 
     
-    // 1. thêm user (tạo user)
-    public async Task<UserResponseDto> CreateUserAsync(CreateUserRequestDto dto)
-    {
-        // 1.1. check tồn tại
-        if (await _context.Users.AnyAsync(u => u.Username == dto.Username))
-            {throw new ArgumentException("Username đã tồn tại.");}
 
-        // 1.2. tạo mới
-        var user = new User
-        {
-            Username = dto.Username,
-            Phone = dto.Phone,
-            CreatedAt = DateTime.UtcNow
-        };
-
-        // 1.3. băm mật khẩu
-        user.Password = _passwordHasher.HashPassword(user, dto.Password);
-
-        // 1.4. lưu user vào database
-        _context.Users.Add(user);
-        await _context.SaveChangesAsync();
-
-        return MapToDto(user);
-    }
-
-    // 2. Lấy thông tin User theo ID
+    // 1. Lấy thông tin User theo ID
     public async Task<UserResponseDto?> GetUserByIdAsync(int id)
     {
         // với GetUserByIdAsync thì bỏ AsNoTracking cx được, 
@@ -67,15 +43,7 @@ public class UsersService
         return user == null ? null : MapToDto(user);
     }
 
-    // // 2.5. lấy thông tin User theo username
-    // public async Task<UserResponseDto?> GetUserByUsernameAsync(string username)
-    // {
-    //     var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Username == username);
-
-    //     return user == null ? null : MapToDto(user);
-    // }
-
-    // 3. Lấy danh sách User
+    // 2. Lấy danh sách User
     public async Task<List<UserResponseDto>> GetAllUsersAsync()
     {
         var users = await _context.Users
@@ -85,7 +53,8 @@ public class UsersService
                 Id = u.Id,
                 Username = u.Username,
                 Phone = u.Phone,
-                CreatedAt = u.CreatedAt
+                CreatedAt = u.CreatedAt,
+                Role = u.Role
             })
             .ToListAsync();
 
@@ -93,14 +62,14 @@ public class UsersService
     }
 
 
-    // 4. Cập nhật Username và Phone
+    // 3. Cập nhật Username và Phone
     public async Task<UserResponseDto?> UpdateUserAsync(int id, UpdateUserRequestDto dto)
     {
-        // 4.1 lấy user ra
+        // 3.1 lấy user ra
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == id);
         if (user == null) return null;
 
-        // 4.2. Cập nhật Username nếu được gửi lên
+        // 3.2. Cập nhật Username nếu được gửi lên
         if (dto.Username != null)
         {
             string username = dto.Username.Trim();
@@ -137,7 +106,7 @@ public class UsersService
         return MapToDto(user);
     }
 
-    // 5. Đổi mật khẩu
+    // 4. Đổi mật khẩu
     public async Task<bool> ChangePasswordAsync(int id, ChangePasswordRequestDto dto)
     {
         // lấy user ra
@@ -155,7 +124,7 @@ public class UsersService
             throw new ArgumentException("Mật khẩu mới phải có ít nhất 8 ký tự.");
         }
 
-        // 5.1. kiểm tra mật khẩu cũ có đúng ko
+        // 4.1. kiểm tra mật khẩu cũ có đúng ko
         var result = _passwordHasher.VerifyHashedPassword(
             user,
             user.Password,
@@ -165,7 +134,7 @@ public class UsersService
         if (result == PasswordVerificationResult.Failed)
             throw new UnauthorizedAccessException("Mật khẩu hiện tại không chính xác.");
 
-        // 5.2. nếu oke thì lưu cái mới
+        // 4.2. nếu oke thì lưu cái mới
         user.Password = _passwordHasher.HashPassword(user,dto.NewPassword);
 
         await _context.SaveChangesAsync();
@@ -173,7 +142,7 @@ public class UsersService
         return true;
     }
     
-    // 6. Xóa User
+    // 5. Xóa User
     public async Task<bool> DeleteUserAsync(int id)
     {
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == id);

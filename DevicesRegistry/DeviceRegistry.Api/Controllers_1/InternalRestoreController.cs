@@ -30,9 +30,7 @@ public class InternalRestoreController : ControllerBase
     // Không thay đổi dữ liệu trong Registry.
 
     [HttpGet("{mac}/restore")]
-    public async Task<IActionResult> GetRestoreData(
-        string mac,
-        [FromQuery] string? type)
+    public async Task<IActionResult> GetRestoreData(string mac, [FromQuery] string? type)
     {
         // 1.1. Chuẩn hóa MAC.
         // Ví dụ: AA:BB:CC:DD:EE:FF -> AABBCCDDEEFF
@@ -44,10 +42,7 @@ public class InternalRestoreController : ControllerBase
 
         if (!Regex.IsMatch(normalizedMac, @"^[0-9A-F]{12}$"))
         {
-            return BadRequest(new
-            {
-                message = "MAC không hợp lệ."
-            });
+            return BadRequest(new  {message = "MAC không hợp lệ." });
         }
 
 
@@ -62,10 +57,7 @@ public class InternalRestoreController : ControllerBase
             )
         )
         {
-            return BadRequest(new
-            {
-                message = "Loại MCU không hợp lệ."
-            });
+            return BadRequest(new {message = "Loại MCU không hợp lệ."});  
         }
 
         // 1.3. Tìm MCU theo MAC và Type
@@ -77,20 +69,14 @@ public class InternalRestoreController : ControllerBase
 
             if (mcu == null)
             {
-                return NotFound(new
-                {
-                    message = "Không tìm thấy MCU tương ứng trong Registry."
-                });
+                return NotFound(new {  message = "Không tìm thấy MCU tương ứng trong Registry."});
             }
 
 
         // 1.3. Kiểm tra MCU đã có chủ sở hữu.
         if (!mcu.UserId.HasValue || mcu.UserId.Value <= 0)
         {
-            return Conflict(new
-            {
-                message = "MCU chưa được cấp cho User."
-            });
+            return Conflict(new {message = "MCU chưa được cấp cho User." });
         }
 
         int userId = mcu.UserId.Value;
@@ -143,17 +129,11 @@ public class InternalRestoreController : ControllerBase
         var result = devices.Select(d => new
         {
             deviceId = d.Id,
-
             microcontrollerId = d.MicrocontrollerId,
-
             gpio = d.Gpio,
-
             deviceType = d.DeviceType.TypeName,
-
             deviceName = d.DeviceName ?? "",
-
             syncStatus = d.SyncStatus,
-
             currentStatus = d.CurrentStatus,
 
             // Không có Schedule thì trả null.
@@ -161,21 +141,13 @@ public class InternalRestoreController : ControllerBase
             schedule = d.Schedule == null ? null : new
             {
                 id = d.Schedule.Id,
-
                 deviceId = d.Schedule.DeviceId,
-
                 action = d.Schedule.Action,
-
                 scheduledDelay = d.Schedule.Delay,
-
                 duration = d.Schedule.Duration,
-
                 scheduledStartAt = d.Schedule.ScheduledStartAt,
-
                 scheduledEndAt = d.Schedule.ScheduledEndAt,
-
                 expiresAt = d.Schedule.ExpiresAt,
-
                 isExpired = now >= d.Schedule.ExpiresAt
             }
 
@@ -188,11 +160,8 @@ public class InternalRestoreController : ControllerBase
             microcontroller = new
             {
                 id = mcu.Id,
-
                 userId = userId,
-
                 macAddress = mcu.MacAddress,
-
                 type = mcu.Type
             },
 

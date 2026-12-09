@@ -82,6 +82,13 @@ public class DeviceService
     // 6. CREATE DEVICE
     public async Task<DeviceResponseDto> CreateAsync(int userId,CreateDeviceRequestDto dto)
     {
+        if (!string.IsNullOrWhiteSpace(dto.Description))
+        {
+            throw new ArgumentException(
+                "Hãy tạo Device trước, sau đó cập nhật mô tả " +
+                "và Tags thông qua API quản lý Tags."
+            );
+        }
         // 6.1. Không cho tạo liên kết GPIO trực tiếp
         if (dto.MicrocontrollerId.HasValue || dto.Gpio.HasValue)
         {
@@ -154,6 +161,14 @@ public class DeviceService
 
         if (device == null) return null;
 
+        if (dto.Description != null)
+        {
+            throw new ArgumentException(
+                "Vui lòng sử dụng API quản lý Tags " +
+                "để cập nhật hoặc xóa mô tả."
+            );
+        }
+
         // 7.2. Kiểm tra request có trường cần cập nhật không.
         if (dto.DeviceName == null && dto.Description == null && dto.DeviceTypeId == null)
         {
@@ -181,14 +196,16 @@ public class DeviceService
             device.DeviceName = newName;
         }
 
-        // 7.4. Cập nhật mô tả.
-        if (dto.Description != null)
+        if (
+            dto.DeviceName == null &&
+            dto.DeviceTypeId == null
+        )
         {
-            // Description chỉ lưu trên Registry,
-            // không cần gửi xuống firmware.
-            device.Description = string.IsNullOrWhiteSpace(dto.Description)? null : dto.Description.Trim();
+            throw new ArgumentException(
+                "Không có thông tin nào cần cập nhật."
+            );
         }
-
+        
         // 7.5. Cập nhật DeviceType.
         if (dto.DeviceTypeId.HasValue)
         {

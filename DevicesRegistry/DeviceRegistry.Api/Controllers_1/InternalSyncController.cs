@@ -24,17 +24,13 @@ public class InternalSyncController : ControllerBase
 
     // 1. CẬP NHẬT LIÊN KẾT DEVICE - MCU - GPIO
     // PATCH /api/internal/devices/{deviceId}/binding
-
     [HttpPatch("devices/{deviceId:int}/binding")]
     public async Task<IActionResult> UpdateBinding(int deviceId, [FromBody] UpdateDeviceBindingRequestDto request)
     {
         // MCU và GPIO phải cùng null hoặc cùng có giá trị.
         if (request.MicrocontrollerId.HasValue != request.Gpio.HasValue)
         {
-            return BadRequest(new
-            {
-                message = "MicrocontrollerId và Gpio phải cùng null hoặc cùng có giá trị."
-            });
+            return BadRequest(new {message = "MicrocontrollerId và Gpio phải cùng null hoặc cùng có giá trị."});  
         }
 
         if (request.Gpio.HasValue && request.Gpio.Value < 0)
@@ -58,7 +54,6 @@ public class InternalSyncController : ControllerBase
         if (request.MicrocontrollerId.HasValue)
         {
             int mcuId = request.MicrocontrollerId.Value;
-
             var mcu = await _context.Microcontrollers
                 .FirstOrDefaultAsync(m =>
                     m.Id == mcuId &&
@@ -66,10 +61,7 @@ public class InternalSyncController : ControllerBase
 
             if (mcu == null)
             {
-                return BadRequest(new
-                {
-                    message = "Microcontroller không tồn tại hoặc không thuộc User."
-                });
+                return BadRequest(new { message = "Microcontroller không tồn tại hoặc không thuộc User."});  
             }
 
             // Kiểm tra GPIO đã có thiết bị khác sử dụng
@@ -81,10 +73,7 @@ public class InternalSyncController : ControllerBase
 
             if (gpioUsed)
             {
-                return Conflict(new
-                {
-                    message = "GPIO đã được Device khác sử dụng."
-                });
+                return Conflict(new { message = "GPIO đã được Device khác sử dụng." });
             }
 
             // Giới hạn ESP32 tối đa 6 Device
@@ -97,10 +86,7 @@ public class InternalSyncController : ControllerBase
 
                 if (count >= 6)
                 {
-                    return Conflict(new
-                    {
-                        message = "ESP32 đã đạt giới hạn 6 Device."
-                    });
+                    return Conflict(new {message = "ESP32 đã đạt giới hạn 6 Device." }); 
                 }
             }
         }
@@ -172,9 +158,7 @@ public class InternalSyncController : ControllerBase
         [FromBody] ReportDeviceStatusRequestDto request)
     {
         // 2.1. Kiểm tra SyncStatus
-        string syncStatus = request.SyncStatus
-            .Trim()
-            .ToLowerInvariant();
+        string syncStatus = request.SyncStatus.Trim().ToLowerInvariant();
 
         if (syncStatus != "synced" &&
             syncStatus != "out_of_sync" &&

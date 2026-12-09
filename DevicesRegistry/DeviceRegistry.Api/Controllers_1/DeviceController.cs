@@ -31,7 +31,6 @@ public class DeviceController : ControllerBase
         // ClaimTypes.NameIdentifier được AuthService
         // sử dụng để lưu ID người dùng.
         var userIdString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
         if (!int.TryParse(userIdString, out var userId) || userId <= 0)return null;
 
         return userId;
@@ -49,12 +48,6 @@ public class DeviceController : ControllerBase
         try
         {
             var device = await _deviceService.CreateAsync(userId.Value, request);
-
-            // 201 Created.
-            // Trả về bản ghi đã tạo và URL để truy vấn.
-            //
-            // HTTP 201 chỉ xác nhận lưu database,
-            // không xác nhận firmware đã tạo DeviceTask.
             return CreatedAtAction( nameof(GetById), new { id = device.Id }, device);
         }
         catch (ArgumentException ex)
@@ -86,11 +79,9 @@ public class DeviceController : ControllerBase
     public async Task<IActionResult> GetUnassigned()
     {
         var userId = GetCurrentUserId();
-
         if (userId == null) return Unauthorized();
 
         var devices = await _deviceService.GetUnassignedAsync(userId.Value);
-
         return Ok(devices);
     }
 

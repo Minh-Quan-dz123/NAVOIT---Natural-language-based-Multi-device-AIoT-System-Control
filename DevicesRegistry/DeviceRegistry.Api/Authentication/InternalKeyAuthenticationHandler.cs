@@ -36,9 +36,7 @@ public class InternalKeyAuthenticationHandler
 
         // 3. Chuyển hai key thành byte[]
         byte[] savedBytes = Encoding.UTF8.GetBytes(savedKey);
-        byte[] receivedBytes = Encoding.UTF8.GetBytes(
-            receivedKey.ToString()
-        );
+        byte[] receivedBytes = Encoding.UTF8.GetBytes( receivedKey.ToString() );
 
         // 4. So sánh hai key
         bool valid = CryptographicOperations.FixedTimeEquals(savedBytes,receivedBytes);
@@ -58,6 +56,6 @@ public class InternalKeyAuthenticationHandler
         var principal = new ClaimsPrincipal(identity);
         var ticket = new AuthenticationTicket(principal, Scheme.Name);
 
-        return Task.FromResult(AuthenticateResult.Success(ticket));
+        return Task.FromResult(AuthenticateResult.Success(ticket)); //có nhiệm vụ trả về kết quả xác thực thành công cho ASP.NET Core.
     }
 }

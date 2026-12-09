@@ -55,13 +55,9 @@ string privateKeyPath = jwt["PrivateKeyPath"]?? throw new InvalidOperationExcept
 string publicKeyPath = jwt["PublicKeyPath"]?? throw new InvalidOperationException("Thiếu JWT Key.");
 
 // 4.2. Xác định đường dẫn đầy đủ
-privateKeyPath = Path.GetFullPath(
-    Path.Combine(builder.Environment.ContentRootPath, privateKeyPath)
-);
+privateKeyPath = Path.GetFullPath( Path.Combine(builder.Environment.ContentRootPath, privateKeyPath));
 
-publicKeyPath = Path.GetFullPath(
-    Path.Combine(builder.Environment.ContentRootPath, publicKeyPath)
-);
+publicKeyPath = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, publicKeyPath));
 
 // 4.3. Kiểm tra file khóa có tồn tại không
 if (!File.Exists(privateKeyPath))

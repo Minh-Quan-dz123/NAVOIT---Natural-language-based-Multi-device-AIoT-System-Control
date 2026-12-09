@@ -23,13 +23,11 @@ public class TagGroupController : ControllerBase
 
     // 2. GET ALL TAGGROUPS
     // GET /api/taggroup
-
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
         // Lấy UserId từ JWT.
         var userIdString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
         if (!int.TryParse(userIdString, out var userId) || userId <= 0)
         {
             return Unauthorized();

@@ -99,27 +99,25 @@ public class MicrocontrollerService
             });
     }
 
-    // 5. USER XEM MCU CỦA MK
-    public async Task<List<MicrocontrollerResponseDto>> GetAllAsync(int userId)
+    // 5. LẤY DANH SÁCH MCU
+    // Admin: lấy toàn bộ MCU
+    // User: chỉ lấy MCU của mình
+    public async Task<List<MicrocontrollerResponseDto>> GetAllAsync(int userId, bool isAdmin)
     {
-        return await ResponseQuery()
-            .Where(m => m.UserId == userId)
-            .OrderByDescending(m => m.Id)
-            .ToListAsync();
+        var query = ResponseQuery();
+        if (!isAdmin) query = query.Where(m => m.UserId == userId);
+
+        return await query.OrderByDescending(m => m.Id).ToListAsync();
     }
 
-    public async Task<MicrocontrollerResponseDto?> GetByIdAsync(int id, int userId)
+    // Lấy thông tin MCU theo ID
+    public async Task<MicrocontrollerResponseDto?> GetByIdAsync(int id, int userId, bool isAdmin)
     {
-        return await ResponseQuery().FirstOrDefaultAsync(m => m.Id == id && m.UserId == userId);
+        var query = ResponseQuery().Where(m => m.Id == id);
+        if (!isAdmin) query = query.Where(m => m.UserId == userId);
+        return await query.FirstOrDefaultAsync();
     }
 
-    // 6. ADMIN - XEM TOÀN BỘ MCU
-    public async Task<List<MicrocontrollerResponseDto>> GetAllForAdminAsync()
-    {
-        return await ResponseQuery()
-            .OrderByDescending(m => m.Id)
-            .ToListAsync();
-    }
 
     public async Task<MicrocontrollerResponseDto?> GetForAdminByIdAsync(int id)
     {
@@ -253,11 +251,9 @@ public class MicrocontrollerService
         }
 
         var microcontroller = await _context.Microcontrollers.FirstOrDefaultAsync(m => m.Id == id);
-
         if (microcontroller == null) return null;
 
         bool userExists = await _context.Users.AnyAsync(u => u.Id == newUserId);
-
         if (!userExists)
         {
             throw new ArgumentException("Không tìm thấy User nhận quyền sử dụng MCU.");
@@ -307,24 +303,33 @@ public class MicrocontrollerService
         return true;
     }
 
-    // 11. USER XEM DEVICE THUỘC MCU
-    public async Task<List<MicrocontrollerDeviceDto>?> GetDevicesAsync(int id, int userId)
+    // 11. XEM DANH SÁCH DEVICE THUỘC MCU
+    public async Task<List<MicrocontrollerDeviceDto>?> GetDevicesAsync(int id, int userId, bool isAdmin)
     {
-        // Chỉ chủ sở hữu được xem.
-        bool isOwner = await _context.Microcontrollers
-            .AnyAsync(m =>
-                m.Id == id &&
-                m.UserId == userId
-            );
-
-        if (!isOwner) return null;
-
-        return await _context.Devices
+        // 1. Tìm MCU theo ID
+        var mcuQuery = _context.Microcontrollers
             .AsNoTracking()
-            .Where(d =>
-                d.MicrocontrollerId == id &&
-                d.UserId == userId
-            )
+            .Where(m => m.Id == id);
+
+        // User chỉ được truy cập MCU của mình
+        if (!isAdmin)  mcuQuery = mcuQuery.Where(m => m.UserId == userId);
+
+        bool exists = await mcuQuery.AnyAsync();
+        if (!exists) return null;
+
+        // 2. Lấy các Device đang liên kết với MCU
+        var deviceQuery = _context.Devices
+            .AsNoTracking()
+            .Where(d => d.MicrocontrollerId == id);
+
+        // User chỉ được xem Device của mình
+        if (!isAdmin)
+        {
+            deviceQuery = deviceQuery.Where(d => d.UserId == userId);
+        }
+
+        // 3. Chuyển sang DTO
+        return await deviceQuery
             .OrderBy(d => d.Gpio)
             .Select(d => new MicrocontrollerDeviceDto
             {

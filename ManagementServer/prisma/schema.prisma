@@ -1,0 +1,158 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 1 .user
+model User {
+  id       Int     @id @default(autoincrement())
+  username String  @unique
+  password String
+  phone    String? @unique
+
+  role Role @default(user)
+
+  createAt DateTime @default(now())
+
+  // quan hệ (logic của prisma)
+  microcontrollers Microcontroller[]
+  devices          Device[]
+  tagGroups        TagGroup[]
+}
+
+enum Role {
+  user
+  admin
+}
+
+// 2 Microcontroller Type
+model MicrocontrollerType {
+  id       Int    @id @default(autoincrement())
+  typeName String @unique
+
+  // quan hệ
+  microcontrollers Microcontroller[]
+}
+
+// 3. Microcontroller
+model Microcontroller {
+  id         Int      @id @default(autoincrement())
+  macAddress String
+  createAt   DateTime @default(now())
+
+  devices Device[]
+
+  // khóa ngoại
+  userId Int?
+  user   User? @relation(fields: [userId], references: [id])
+
+  microcontrollerTypeId Int
+  microcontrollerType   MicrocontrollerType @relation(fields: [microcontrollerTypeId], references: [id])
+
+  // constraints
+  // 1 tất cả microcontroller thuộc 1 loại, ko được trùng macAddress (khác loại thì vẫn trùng được)
+  @@unique([microcontrollerTypeId, macAddress])
+  // 2. index hỗ trợ tìm kiếm nhanh
+  @@index([userId]) // từ userId lấy nhanh ra nhiều microcontroller của nó
+  @@index([microcontrollerTypeId]) // từ type id lấy nhanh ra nhiều microcontroller của nó
+}
+
+// 4. device type
+model DeviceType {
+  id              Int      @id @default(autoincrement())
+  typeName        String   @unique
+  allowedStatuses String[] @default([])
+
+  // quan hệ
+  devices Device[]
+}
+
+// 5. device // quan hệ với user, microcontroller, devicetype, taggroup, schedule
+model Device {
+  id          Int      @id @default(autoincrement())
+  gpio        Int?
+  description String?
+  deviceName  String?
+  createAt    DateTime @default(now())
+
+  // khóa ngoại
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+
+  microcontrollerId Int?
+  microcontroller   Microcontroller? @relation(fields: [microcontrollerId], references: [id])
+
+  deviceTypeId Int
+  deviceType   DeviceType @relation(fields: [deviceTypeId], references: [id])
+
+  // quan hệ
+  tagGroups TagGroup[]
+
+  schedule Schedule?
+
+  @@unique([microcontrollerId, gpio]) // 1 microcontroller + 1 gpio xác định 1 device duy nhất
+  //constraints
+  @@index([userId])
+  @@index([deviceTypeId])
+}
+
+// 6 lịch
+model Schedule {
+  id Int @id @default(autoincrement())
+
+  action String
+
+  delay            Int?
+  duration         Int?
+  scheduledStartAt BigInt?
+  scheduledEndAt   BigInt?
+
+  expiresAt BigInt?
+  createAt  DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // khóa ngoại
+  deviceId Int    @unique
+  device   Device @relation(fields: [deviceId], references: [id])
+}
+
+// 7. Tag N -> 1 Tag Group
+model TagGroup {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+
+  // khóa ngoại
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+
+  tags    Tag[]
+  devices Device[] // prisma tự tạo bảng ánh xạ N-N
+
+  @@index([userId])
+}
+
+model Tag {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  value     String
+  createdAt DateTime @default(now())
+
+  // khóa ngoại
+  taggroupId Int
+  tagGroup   TagGroup @relation(fields: [taggroupId], references: [id])
+
+  @@unique([userId, value])
+  @@index([userId])
+  @@index([taggroupId])
+}

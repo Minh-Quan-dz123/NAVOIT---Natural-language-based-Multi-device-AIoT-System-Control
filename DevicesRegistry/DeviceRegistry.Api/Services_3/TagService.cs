@@ -128,6 +128,34 @@ public class ManageTagsService
             .Select(NormalizeTag)
             .Distinct(StringComparer.Ordinal)
             .ToList();
+        // Kiểm tra yêu cầu cập nhật mô tả.
+        if (request.Description != null)
+        {
+            var description = request.Description.Trim();
+
+            if (description.Length > 2000)
+            {
+                throw new ArgumentException(
+                    "Mô tả không được vượt quá 2000 ký tự."
+                );
+            }
+
+            // Xóa mô tả thì phải xóa toàn bộ Tags.
+            if (description.Length == 0 && tags.Count > 0)
+            {
+                throw new ArgumentException(
+                    "Khi xóa mô tả phải xóa toàn bộ Tags."
+                );
+            }
+
+            // Mô tả mới phải có Tags được trích xuất.
+            if (description.Length > 0 && tags.Count == 0)
+            {
+                throw new ArgumentException(
+                    "Không có Tag được trích xuất từ mô tả."
+                );
+            }
+        }
 
         // 6.2. Tìm Device cùng các liên kết hiện tại.
         var device = await _context.Devices
@@ -254,6 +282,15 @@ public class ManageTagsService
                     TagGroup = group
                 }
             );
+        }
+
+        // Cập nhật Description nếu request có truyền.
+        if (request.Description != null)
+        {
+            device.Description =
+                string.IsNullOrWhiteSpace(request.Description)
+                    ? null
+                    : request.Description.Trim();
         }
 
         // 6.9. Lưu database.

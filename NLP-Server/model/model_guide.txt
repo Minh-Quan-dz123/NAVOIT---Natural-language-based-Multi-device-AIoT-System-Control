@@ -1,0 +1,6 @@
+model/ là thư mục chứa tất cả các dữ liệu, kiến trúc, quy trình huấn luyện... để tạo
+ra mô hình mục tiêu. Trong đó
+- data/ chứa dữ liệu và cấu hình các nhãn
+- PhoBERTSmartHome chứa các cấu trúc dữ liệu, thuật toán và kiến trúc mô hình
+- training_pipeline chứa các chương trình huấn luyện, đánh giá và chọn mô hình và kết quả 
+sau khi huấn luyện xong

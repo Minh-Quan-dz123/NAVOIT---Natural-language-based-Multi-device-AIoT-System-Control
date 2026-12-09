@@ -1,0 +1,602 @@
+[
+    {
+        "head_name": "intent",
+        "epoch": 1,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/intent/epoch_001.pt",
+        "accuracy": 0.7483241925655089,
+        "precision": 0.7665440663753955,
+        "recall": 0.7910387104149891,
+        "f1": 0.7652736155662105,
+        "loss": 0.7572645420511637
+    },
+    {
+        "head_name": "intent",
+        "epoch": 2,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/intent/epoch_002.pt",
+        "accuracy": 0.7989031078610603,
+        "precision": 0.8126584379382876,
+        "recall": 0.8331136791622207,
+        "f1": 0.8146659074667438,
+        "loss": 0.5779282960514064
+    },
+    {
+        "head_name": "intent",
+        "epoch": 3,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/intent/epoch_003.pt",
+        "accuracy": 0.8275441803778184,
+        "precision": 0.8284205427863224,
+        "recall": 0.8373550123669696,
+        "f1": 0.83130076866548,
+        "loss": 0.47191785604481307
+    },
+    {
+        "head_name": "intent",
+        "epoch": 4,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/intent/epoch_004.pt",
+        "accuracy": 0.8031687995124924,
+        "precision": 0.8200317237439901,
+        "recall": 0.8468176171279532,
+        "f1": 0.8250554760757708,
+        "loss": 0.5194751114587627
+    },
+    {
+        "head_name": "intent",
+        "epoch": 5,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/intent/epoch_005.pt",
+        "accuracy": 0.8312004875076173,
+        "precision": 0.8225070130039785,
+        "recall": 0.83969670562652,
+        "f1": 0.8285299803430389,
+        "loss": 0.43334463331734874
+    },
+    {
+        "head_name": "intent",
+        "epoch": 6,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/intent/epoch_006.pt",
+        "accuracy": 0.8348567946374162,
+        "precision": 0.8240400460464579,
+        "recall": 0.8388377946582494,
+        "f1": 0.828288956972369,
+        "loss": 0.43452437285390344
+    },
+    {
+        "head_name": "intent",
+        "epoch": 7,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/intent/epoch_007.pt",
+        "accuracy": 0.8330286410725167,
+        "precision": 0.8163933777287816,
+        "recall": 0.8403726880060081,
+        "f1": 0.8253547441825826,
+        "loss": 0.4304897339084815
+    },
+    {
+        "head_name": "intent",
+        "epoch": 8,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/intent/epoch_008.pt",
+        "accuracy": 0.8336380255941499,
+        "precision": 0.824747262167146,
+        "recall": 0.8602300459308184,
+        "f1": 0.836772128223648,
+        "loss": 0.44509821749523015
+    },
+    {
+        "head_name": "intent",
+        "epoch": 9,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/intent/epoch_009.pt",
+        "accuracy": 0.8318098720292505,
+        "precision": 0.8354937129447734,
+        "recall": 0.8515736032308965,
+        "f1": 0.838997958632743,
+        "loss": 0.45279334640777885
+    },
+    {
+        "head_name": "intent",
+        "epoch": 10,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/intent/epoch_010.pt",
+        "accuracy": 0.8318098720292505,
+        "precision": 0.8181551216263987,
+        "recall": 0.8473228574916175,
+        "f1": 0.8285321236644099,
+        "loss": 0.4598562959056113
+    },
+    {
+        "head_name": "intent",
+        "epoch": 11,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/intent/epoch_011.pt",
+        "accuracy": 0.8458257160268129,
+        "precision": 0.8216027765525147,
+        "recall": 0.8493711474548734,
+        "f1": 0.832408500793626,
+        "loss": 0.42782850206884515
+    },
+    {
+        "head_name": "intent",
+        "epoch": 12,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/intent/epoch_012.pt",
+        "accuracy": 0.8330286410725167,
+        "precision": 0.8362093740264909,
+        "recall": 0.8505102381597581,
+        "f1": 0.8387141912392574,
+        "loss": 0.45880034751561394
+    },
+    {
+        "head_name": "intent",
+        "epoch": 13,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/intent/epoch_013.pt",
+        "accuracy": 0.8354661791590493,
+        "precision": 0.8422160111919953,
+        "recall": 0.8702200545439678,
+        "f1": 0.8496749878698996,
+        "loss": 0.4865064721989018
+    },
+    {
+        "head_name": "intent",
+        "epoch": 14,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/intent/epoch_014.pt",
+        "accuracy": 0.8519195612431444,
+        "precision": 0.8370288534777429,
+        "recall": 0.8619121314051169,
+        "f1": 0.8469772774330605,
+        "loss": 0.43025275902164417
+    },
+    {
+        "head_name": "intent",
+        "epoch": 15,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/intent/epoch_015.pt",
+        "accuracy": 0.8507007921998782,
+        "precision": 0.8413548445382338,
+        "recall": 0.8614724108161426,
+        "f1": 0.8490634928010756,
+        "loss": 0.42264245104934356
+    },
+    {
+        "head_name": "intent",
+        "epoch": 16,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/intent/epoch_016.pt",
+        "accuracy": 0.8561852528945765,
+        "precision": 0.851818007372435,
+        "recall": 0.8688062974234504,
+        "f1": 0.8584295339604425,
+        "loss": 0.4151311362742305
+    },
+    {
+        "head_name": "intent",
+        "epoch": 17,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/intent/epoch_017.pt",
+        "accuracy": 0.8555758683729433,
+        "precision": 0.8407277330086066,
+        "recall": 0.8654332882162477,
+        "f1": 0.8510243053560403,
+        "loss": 0.409985885775432
+    },
+    {
+        "head_name": "intent",
+        "epoch": 18,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/intent/epoch_018.pt",
+        "accuracy": 0.8537477148080439,
+        "precision": 0.8440490269187809,
+        "recall": 0.8563313085747063,
+        "f1": 0.8478929943763586,
+        "loss": 0.42253811975335326
+    },
+    {
+        "head_name": "intent",
+        "epoch": 19,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/intent/epoch_019.pt",
+        "accuracy": 0.8561852528945765,
+        "precision": 0.8448374615067425,
+        "recall": 0.8705154260618387,
+        "f1": 0.8551818021110531,
+        "loss": 0.434065042368151
+    },
+    {
+        "head_name": "intent",
+        "epoch": 20,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/intent/epoch_020.pt",
+        "accuracy": 0.8507007921998782,
+        "precision": 0.8365983745160879,
+        "recall": 0.8585810496588872,
+        "f1": 0.8451100879553586,
+        "loss": 0.4486158477474114
+    },
+    {
+        "head_name": "tag",
+        "epoch": 1,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/tag/epoch_001.pt",
+        "accuracy": 0.9956284888022059,
+        "precision": 0.9882132333244039,
+        "recall": 0.9821618743343983,
+        "f1": 0.9851782614501269,
+        "loss": 0.024438223937596874
+    },
+    {
+        "head_name": "tag",
+        "epoch": 2,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/tag/epoch_002.pt",
+        "accuracy": 0.9983859035577376,
+        "precision": 0.9941380229150013,
+        "recall": 0.9933439829605963,
+        "f1": 0.993740844320149,
+        "loss": 0.011200229536059373
+    },
+    {
+        "head_name": "tag",
+        "epoch": 3,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/tag/epoch_003.pt",
+        "accuracy": 0.998991189723586,
+        "precision": 0.9970674486803519,
+        "recall": 0.9957401490947817,
+        "f1": 0.9964033568669243,
+        "loss": 0.007070424030799244
+    },
+    {
+        "head_name": "tag",
+        "epoch": 4,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/tag/epoch_004.pt",
+        "accuracy": 0.9991929517788688,
+        "precision": 0.9973361747469366,
+        "recall": 0.9968051118210862,
+        "f1": 0.9970705725699067,
+        "loss": 0.004831511289994736
+    },
+    {
+        "head_name": "tag",
+        "epoch": 5,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/tag/epoch_005.pt",
+        "accuracy": 0.999327459815724,
+        "precision": 0.998134825472955,
+        "recall": 0.9973375931842385,
+        "f1": 0.9977360500732454,
+        "loss": 0.0036941116212868327
+    },
+    {
+        "head_name": "tag",
+        "epoch": 6,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/tag/epoch_006.pt",
+        "accuracy": 0.9993947138341516,
+        "precision": 0.9976038338658147,
+        "recall": 0.9976038338658147,
+        "f1": 0.9976038338658147,
+        "loss": 0.002958068249547147
+    },
+    {
+        "head_name": "tag",
+        "epoch": 7,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/tag/epoch_007.pt",
+        "accuracy": 0.9993947138341516,
+        "precision": 0.9976038338658147,
+        "recall": 0.9976038338658147,
+        "f1": 0.9976038338658147,
+        "loss": 0.0025694993320747274
+    },
+    {
+        "head_name": "tag",
+        "epoch": 8,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/tag/epoch_008.pt",
+        "accuracy": 0.9994619678525792,
+        "precision": 0.9981358189081225,
+        "recall": 0.9978700745473909,
+        "f1": 0.9980029290374118,
+        "loss": 0.0020657160380621637
+    },
+    {
+        "head_name": "tag",
+        "epoch": 9,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/tag/epoch_009.pt",
+        "accuracy": 0.9994619678525792,
+        "precision": 0.9986680873734683,
+        "recall": 0.998136315228967,
+        "f1": 0.9984021304926765,
+        "loss": 0.0018757142401652968
+    },
+    {
+        "head_name": "tag",
+        "epoch": 10,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/tag/epoch_010.pt",
+        "accuracy": 0.9995292218710068,
+        "precision": 0.9986680873734683,
+        "recall": 0.998136315228967,
+        "f1": 0.9984021304926765,
+        "loss": 0.0018493359466473448
+    },
+    {
+        "head_name": "tag",
+        "epoch": 11,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/tag/epoch_011.pt",
+        "accuracy": 0.999327459815724,
+        "precision": 0.9968068121341139,
+        "recall": 0.9973375931842385,
+        "f1": 0.9970721320202288,
+        "loss": 0.0020472943888531652
+    },
+    {
+        "head_name": "tag",
+        "epoch": 12,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/tag/epoch_012.pt",
+        "accuracy": 0.9993947138341516,
+        "precision": 0.9981358189081225,
+        "recall": 0.9978700745473909,
+        "f1": 0.9980029290374118,
+        "loss": 0.0015233288820397375
+    },
+    {
+        "head_name": "tag",
+        "epoch": 13,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/tag/epoch_013.pt",
+        "accuracy": 0.9995292218710068,
+        "precision": 0.998136315228967,
+        "recall": 0.998136315228967,
+        "f1": 0.998136315228967,
+        "loss": 0.0015161839607061574
+    },
+    {
+        "head_name": "tag",
+        "epoch": 14,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/tag/epoch_014.pt",
+        "accuracy": 0.9995292218710068,
+        "precision": 0.9984025559105432,
+        "recall": 0.9984025559105432,
+        "f1": 0.9984025559105432,
+        "loss": 0.001380192698797682
+    },
+    {
+        "head_name": "tag",
+        "epoch": 15,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/tag/epoch_015.pt",
+        "accuracy": 0.9994619678525792,
+        "precision": 0.9986680873734683,
+        "recall": 0.998136315228967,
+        "f1": 0.9984021304926765,
+        "loss": 0.0011856967921096112
+    },
+    {
+        "head_name": "tag",
+        "epoch": 16,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/tag/epoch_016.pt",
+        "accuracy": 0.9995292218710068,
+        "precision": 0.9981368112856002,
+        "recall": 0.9984025559105432,
+        "f1": 0.9982696659124185,
+        "loss": 0.001059831462165526
+    },
+    {
+        "head_name": "tag",
+        "epoch": 17,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/tag/epoch_017.pt",
+        "accuracy": 0.9995964758894343,
+        "precision": 0.9986687965921193,
+        "recall": 0.9986687965921193,
+        "f1": 0.9986687965921193,
+        "loss": 0.001072498660121509
+    },
+    {
+        "head_name": "tag",
+        "epoch": 18,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/tag/epoch_018.pt",
+        "accuracy": 0.9995964758894343,
+        "precision": 0.9986687965921193,
+        "recall": 0.9986687965921193,
+        "f1": 0.9986687965921193,
+        "loss": 0.001004302835445553
+    },
+    {
+        "head_name": "tag",
+        "epoch": 19,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/tag/epoch_019.pt",
+        "accuracy": 0.9993947138341516,
+        "precision": 0.9986673773987207,
+        "recall": 0.9976038338658147,
+        "f1": 0.9981353223228557,
+        "loss": 0.0012378954710058573
+    },
+    {
+        "head_name": "tag",
+        "epoch": 20,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/tag/epoch_020.pt",
+        "accuracy": 0.9995964758894343,
+        "precision": 0.9986687965921193,
+        "recall": 0.9986687965921193,
+        "f1": 0.9986687965921193,
+        "loss": 0.0009479709322396129
+    },
+    {
+        "head_name": "time",
+        "epoch": 1,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/time/epoch_001.pt",
+        "accuracy": 0.9882978007935974,
+        "precision": 0.8326530612244898,
+        "recall": 0.8247978436657682,
+        "f1": 0.828706838185511,
+        "loss": 0.05884900563810845
+    },
+    {
+        "head_name": "time",
+        "epoch": 2,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/time/epoch_002.pt",
+        "accuracy": 0.9916605017149774,
+        "precision": 0.8692722371967655,
+        "recall": 0.8692722371967655,
+        "f1": 0.8692722371967655,
+        "loss": 0.03878752663112113
+    },
+    {
+        "head_name": "time",
+        "epoch": 3,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/time/epoch_003.pt",
+        "accuracy": 0.9917277557334051,
+        "precision": 0.8746630727762803,
+        "recall": 0.8746630727762803,
+        "f1": 0.8746630727762803,
+        "loss": 0.03131994796033201
+    },
+    {
+        "head_name": "time",
+        "epoch": 4,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/time/epoch_004.pt",
+        "accuracy": 0.9926693119913915,
+        "precision": 0.8827493261455526,
+        "recall": 0.8827493261455526,
+        "f1": 0.8827493261455526,
+        "loss": 0.026054999102051703
+    },
+    {
+        "head_name": "time",
+        "epoch": 5,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/time/epoch_005.pt",
+        "accuracy": 0.9921985338623983,
+        "precision": 0.8800539083557951,
+        "recall": 0.8800539083557951,
+        "f1": 0.880053908355795,
+        "loss": 0.025894028708256082
+    },
+    {
+        "head_name": "time",
+        "epoch": 6,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/time/epoch_006.pt",
+        "accuracy": 0.9932745981572398,
+        "precision": 0.8962264150943396,
+        "recall": 0.8962264150943396,
+        "f1": 0.8962264150943396,
+        "loss": 0.021483861623263538
+    },
+    {
+        "head_name": "time",
+        "epoch": 7,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/time/epoch_007.pt",
+        "accuracy": 0.9875580065908938,
+        "precision": 0.8328840970350404,
+        "recall": 0.8328840970350404,
+        "f1": 0.8328840970350404,
+        "loss": 0.029322119928563994
+    },
+    {
+        "head_name": "time",
+        "epoch": 8,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/time/epoch_008.pt",
+        "accuracy": 0.9865491963144798,
+        "precision": 0.8221024258760108,
+        "recall": 0.8221024258760108,
+        "f1": 0.8221024258760108,
+        "loss": 0.03396722491369863
+    },
+    {
+        "head_name": "time",
+        "epoch": 9,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/time/epoch_009.pt",
+        "accuracy": 0.9903154213464255,
+        "precision": 0.8638814016172507,
+        "recall": 0.8638814016172507,
+        "f1": 0.8638814016172508,
+        "loss": 0.024319140853514606
+    },
+    {
+        "head_name": "time",
+        "epoch": 10,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/time/epoch_010.pt",
+        "accuracy": 0.9919967718071154,
+        "precision": 0.876010781671159,
+        "recall": 0.876010781671159,
+        "f1": 0.876010781671159,
+        "loss": 0.021447294815245245
+    },
+    {
+        "head_name": "time",
+        "epoch": 11,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/time/epoch_011.pt",
+        "accuracy": 0.993745376286233,
+        "precision": 0.898921832884097,
+        "recall": 0.898921832884097,
+        "f1": 0.898921832884097,
+        "loss": 0.01828686826254514
+    },
+    {
+        "head_name": "time",
+        "epoch": 12,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/time/epoch_012.pt",
+        "accuracy": 0.9904499293832807,
+        "precision": 0.8611859838274932,
+        "recall": 0.8611859838274932,
+        "f1": 0.8611859838274932,
+        "loss": 0.026496980750498247
+    },
+    {
+        "head_name": "time",
+        "epoch": 13,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/time/epoch_013.pt",
+        "accuracy": 0.9922657878808259,
+        "precision": 0.8800539083557951,
+        "recall": 0.8800539083557951,
+        "f1": 0.880053908355795,
+        "loss": 0.02230508382967193
+    },
+    {
+        "head_name": "time",
+        "epoch": 14,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/time/epoch_014.pt",
+        "accuracy": 0.987019974443473,
+        "precision": 0.8247978436657682,
+        "recall": 0.8247978436657682,
+        "f1": 0.8247978436657682,
+        "loss": 0.03803184933043767
+    },
+    {
+        "head_name": "time",
+        "epoch": 15,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/time/epoch_015.pt",
+        "accuracy": 0.9892393570515838,
+        "precision": 0.8530997304582211,
+        "recall": 0.8530997304582211,
+        "f1": 0.8530997304582211,
+        "loss": 0.02862790521025526
+    },
+    {
+        "head_name": "time",
+        "epoch": 16,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/time/epoch_016.pt",
+        "accuracy": 0.9923330418992535,
+        "precision": 0.8746630727762803,
+        "recall": 0.8746630727762803,
+        "f1": 0.8746630727762803,
+        "loss": 0.02317271543260343
+    },
+    {
+        "head_name": "time",
+        "epoch": 17,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/time/epoch_017.pt",
+        "accuracy": 0.9896428811621495,
+        "precision": 0.8504043126684636,
+        "recall": 0.8504043126684636,
+        "f1": 0.8504043126684636,
+        "loss": 0.025843790699821186
+    },
+    {
+        "head_name": "time",
+        "epoch": 18,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/time/epoch_018.pt",
+        "accuracy": 0.9918622637702603,
+        "precision": 0.8746630727762803,
+        "recall": 0.8746630727762803,
+        "f1": 0.8746630727762803,
+        "loss": 0.02347536969985333
+    },
+    {
+        "head_name": "time",
+        "epoch": 19,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/time/epoch_019.pt",
+        "accuracy": 0.9923330418992535,
+        "precision": 0.8787061994609164,
+        "recall": 0.8787061994609164,
+        "f1": 0.8787061994609164,
+        "loss": 0.022265329135525272
+    },
+    {
+        "head_name": "time",
+        "epoch": 20,
+        "checkpoint_path": "/kaggle/working/NLP-Server/checkpoints/run_006/time/epoch_020.pt",
+        "accuracy": 0.9874907525724662,
+        "precision": 0.8355795148247979,
+        "recall": 0.8355795148247979,
+        "f1": 0.8355795148247979,
+        "loss": 0.03022255225565871
+    }
+]

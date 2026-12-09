@@ -1,8 +1,11 @@
-
 import { apiRequest } from "./apiClient";
 
-// Chỉ Admin được gọi API này.
-// Kết quả: [{ id, username }, ...]
-export async function getUsersForAssignment() {
-    return await apiRequest("/api/admin/users/options");
+// Lấy danh sách User để cấp hoặc chuyển quyền MCU.
+export async function getUsersForAssignment()
+{
+    const users = await apiRequest("/api/user");
+
+    return users
+        .filter(user => user.role === "User")
+        .sort((a, b) => a.username.localeCompare(b.username));
 }

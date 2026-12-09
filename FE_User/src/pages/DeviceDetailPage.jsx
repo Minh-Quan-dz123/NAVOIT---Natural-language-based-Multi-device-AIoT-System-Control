@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { getMyDeviceById } from "../api/deviceApi";
 import { getDeviceSchedule } from "../api/deviceScheduleApi";
+import DeviceTagManager from "../components/DeviceTagManager";
 
 const labels = {
     id: "Device ID",
@@ -219,6 +220,19 @@ export default function DeviceDetailPage() {
                             </Link>
                         </section>
                     </div>
+
+                    {/* QUẢN LÝ MÔ TẢ VÀ TAGS */}
+                    <DeviceTagManager
+                        key={device.id}
+                        device={device}
+                        onDescriptionChange={newDescription =>
+                            setDevice(previous => ({
+                                ...previous,
+                                description: newDescription
+                            }))
+                        }
+                    />
+
                 </>
             )}
         </div>

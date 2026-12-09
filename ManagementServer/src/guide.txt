@@ -1,0 +1,80 @@
+1. Lỗi
+Exception	                    HTTP	    Khi nào sử dụng
+BadRequestException	            400	        Dữ liệu đầu vào không hợp lệ
+UnauthorizedException	        401	        Sai mật khẩu, JWT không hợp lệ
+ForbiddenException	            403	        Không có quyền thực hiện
+NotFoundException	            404	        Không tìm thấy bản ghi
+ConflictException	            409	        Username, phone hoặc GPIO bị trùng
+UnprocessableEntityException	422	        Dữ liệu đúng định dạng nhưng không đáp ứng nghiệp vụ
+TooManyRequestsException*	    429	        Gửi quá nhiều request
+InternalServerErrorException	500	        Lỗi xử lý bên trong Server
+BadGatewayException	            502	        Phản hồi không hợp lệ từ Server khác
+ServiceUnavailableException	    503 	    Dịch vụ tạm thời không khả dụng
+GatewayTimeoutException	        504	        Server khác không phản hồi đúng hạn
+
+
+Prisma có hệ thống mã lỗi riêng, không phải mã HTTP. 
+Prisma Documentation
+
+Mã lỗi	Ý nghĩa
+P1000	Sai tài khoản hoặc mật khẩu database
+P1001	Không kết nối được database
+P1002	Kết nối database quá thời gian chờ
+P1012	Cấu hình hoặc schema không hợp lệ
+P2000	Dữ liệu vượt quá độ dài cho phép
+P2002	Vi phạm ràng buộc unique
+P2003	Vi phạm ràng buộc khóa ngoại
+P2011	Vi phạm ràng buộc NOT NULL
+P2024	Hết thời gian chờ lấy kết nối database
+P2025	Không tìm thấy bản ghi cần thiết để thực hiện thao tác
+P2034	Xung đột ghi dữ liệu hoặc deadlock trong transaction
+
+Kiểu lỗi	                        Ý nghĩa
+PrismaClientKnownRequestError	    Lỗi truy vấn đã biết, có mã lỗi như P2002
+PrismaClientUnknownRequestError	    Lỗi truy vấn chưa xác định
+PrismaClientValidationError	        Tham số truy vấn không hợp lệ
+PrismaClientInitializationError	    Lỗi khởi tạo Prisma Client
+PrismaClientRustPanicError	        Lỗi nghiêm trọng của Query Engine
+
+PrismaClientKnownRequestError
+=> P2002 — Trùng dữ liệu unique↳ P2003 — Vi phạm khóa ngoại↳ P2025 — Không tìm thấy bản ghi
+
+PrismaClientInitializationError
+=> P1000 — Sai thông tin xác thực database↳ P1001 — Không kết nối được database↳ P1002 — Connection timeout
+
+PrismaClientUnknownRequestError
+=> Không có mã lỗi
+
+PrismaClientValidationError
+=> Không có mã lỗi
+
+PrismaClientRustPanicError
+=> Không có mã lỗi
+
+
+
+2. Context
+// context: ExecutionContext (làm việc với context của request)
+// Phương thức	Giá trị trả về
+// context.getClass()	Class Controller đang được gọi
+// context.getHandler()	Phương thức Controller đang được gọi
+// context.getType()	Loại ngữ cảnh: HTTP, RPC, WebSocket...
+// context.getArgs()	Mảng các đối số của ngữ cảnh thực thi
+    // [request, response, next]
+// context.getArgByIndex(index)	Đối số tại vị trí index
+// context.switchToHttp()	Đối tượng hỗ trợ truy cập ngữ cảnh HTTP
+    // Phương thức này trả về một đối tượng có ba phương thức:
+    // Phương thức	Giá trị trả về
+    // getRequest()	HTTP Request
+    // getResponse()	HTTP Response
+    // getNext()	Hàm next của HTTP adapter, nếu có
+// context.switchToRpc()	Đối tượng hỗ trợ truy cập ngữ cảnh RPC
+// context.switchToWs()	Đối tượng hỗ trợ truy cập ngữ cảnh WebSocket
+
+
+// Reflector (đọc metadata của 1 api) có bốn phương thức đọc metadata chính:
+// Phương thức	Chức năng
+// get()	    Đọc metadata của một đối tượng
+// getAll()	    Đọc metadata của nhiều đối tượng
+// getAllAndOverride()	Lấy metadata đầu tiên khác undefined theo thứ tự ưu tiên
+// getAllAndMerge()	    Gộp metadata từ nhiều đối tượng
