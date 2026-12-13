@@ -18,7 +18,18 @@ import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse } from "@nestjs/swagg
 @SetMetadata('roles', ["user", "admin"])
 export class UserController
 {
-    constructor(private readonly userService: UserService){}    
+    constructor(private readonly userService: UserService){} 
+    // 0. GET /user/catalog - Lấy toàn bộ thông tin của user - jwt
+    @Get('catalog')
+    @ApiOperation({ summary: "Lấy toàn bộ thông tin quản lý của người dùng" })
+    @ApiResponse({ status: 200, description: "Lấy thông tin thành công" })
+    @ApiResponse({ status: 401, description: "JWT không hợp lệ" })
+    @ApiResponse({ status: 404, description: "Không tìm thấy người dùng" })
+    getCatalog(@Req() req: any)
+    {
+        return this.userService.getCatalog(req.user.id);
+    }
+
     // 1. Lấy thông tin user theo id - jwt, admin
     // GET /user/{id}
     @Get(':id')
@@ -86,4 +97,6 @@ export class UserController
     {
         return this.userService.updatePassword(req.user.id, req.user.role, dto);
     }
+
+    
 }

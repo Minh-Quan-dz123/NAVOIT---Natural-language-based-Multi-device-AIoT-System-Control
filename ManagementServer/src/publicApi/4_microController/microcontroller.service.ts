@@ -1,9 +1,9 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
 import { PrismaService } from "../../prisma/prisma.service";
 import { CreateMicrocontrollerDto } from "./dto/createMicrocontroller.dto";
 import { UpdateProfileMicrocontrollerDto } from "./dto/updateProfileMicrocontroller.dto";
 import { UpdateOwnerMicrocontrollerDto } from "./dto/updateOwnerMicrocontroller.dto";
-import { Role } from "../../../generated/prisma/enums";
+import { BindingStatus, Role } from "../../../generated/prisma/enums";
 
 @Injectable()
 export class MicrocontrollerService
@@ -25,7 +25,7 @@ export class MicrocontrollerService
         const mc = await this.prismaService.microcontroller.findUnique({
             where: {
                 microcontrollerTypeId_macAddress: {
-                    macAddress: dto.macAddress,
+                    macAddress: dto.macAddress.replace(/:/g, '').toUpperCase(),
                     microcontrollerTypeId: mct.id,
                 }
             }
@@ -35,7 +35,7 @@ export class MicrocontrollerService
         // oke hết thì tạo
         return await this.prismaService.microcontroller.create({
             data: {
-                macAddress: dto.macAddress,
+                macAddress: dto.macAddress.replace(/:/g, '').toUpperCase(),
                 microcontrollerTypeId: mct.id,
             },
             include: {microcontrollerType: true},
@@ -48,6 +48,7 @@ export class MicrocontrollerService
         return await this.prismaService.microcontroller.findMany({
             where: {userId: idJwt},
             include: {microcontrollerType: true},
+            orderBy: { id: "asc" },
         });
     }
 
@@ -57,6 +58,7 @@ export class MicrocontrollerService
         if(role != Role.admin) throw new ForbiddenException("Bạn không có quyền truy cập");
         return await this.prismaService.microcontroller.findMany({
             include: {microcontrollerType: true},
+            orderBy: { id: "asc" },
         });    
     }
 
@@ -82,7 +84,11 @@ export class MicrocontrollerService
                 microcontrollerTypeId: mctId,
                 userId: userId,
             },
-            select: {devices: true},
+            select: {
+                devices: {
+                    orderBy: { id: "asc" }
+                }
+            },
         })
         if(!mc) throw new NotFoundException("Không tìm thấy vi điều khiển");
         return mc.devices;
@@ -119,7 +125,7 @@ export class MicrocontrollerService
             where: {
                 microcontrollerTypeId_macAddress: {
                     microcontrollerTypeId: mct.id,
-                    macAddress: dto.macAddress,
+                    macAddress: dto.macAddress.replace(/:/g, '').toUpperCase(),
                 }
             }
         })
@@ -132,7 +138,7 @@ export class MicrocontrollerService
             },
             data: {
                 microcontrollerTypeId: mct.id,
-                macAddress: dto.macAddress
+                macAddress: dto.macAddress.replace(/:/g, '').toUpperCase()
             },
             include: {microcontrollerType: true},
         })
@@ -144,7 +150,8 @@ export class MicrocontrollerService
     {
         // B1. kiểm tra role admin
         // B2. kiểm tra tồn tại vdk này ko, tồn tại userId đó ko
-        // B3. update
+        // B3. update, khi chuyển quyền sở hữu thì yêu cầu chủ cũ thực hiện xóa liên kết thiết bị trên đó
+        // nếu server check thấy mcu vẫn có các device thì ko cho chuyển
         if(role != Role.admin) throw new ForbiddenException("Không có quyền truy cập");
         
         // b2
@@ -160,6 +167,11 @@ export class MicrocontrollerService
         const user = await this.prismaService.user.findUnique({where: {id: dto.newOwner}});
         if(!user) throw new NotFoundException("Không tồn tại người dùng này");
 
+        // khi chuyển quyền sở hữu
+        const device = await this.prismaService.device.findFirst({
+            where: {microcontrollerId: mcId},
+        })
+        if(device) throw new BadRequestException("Không cho chuyển quyền sở hữu khi thiết bị trên vi điều khiển chưa được tháo liên kết")
 
         return await this.prismaService.microcontroller.update({
             where: {
@@ -177,13 +189,42 @@ export class MicrocontrollerService
     {
         // B1. kiểm tra quền amdin
         // B2. xóa luôn, nếu ko tồn tại thì cx ko sao
+        // nhưng trước khi xóa MCU phải đặt các chân gpio của device liên kết về null và trạng thái liên kết (bindingStatus)
+        // dùng transaction
         if(role != Role.admin) throw new ForbiddenException("Không có quyền truy cập");
-        return await this.prismaService.microcontroller.deleteMany({ //deleteMany: Khi đó sẽ trả về {count: 0} nếu không có bản ghi để xóa.
-            where: {
-                id: mcId,
-                microcontrollerTypeId: mctId,
-            }
-        })
+
+
+        return await this.prismaService.$transaction(async (tx) =>
+        {
+            // B2. Kiểm tra MCU có tồn tại không
+            const mcu = await tx.microcontroller.findFirst({
+                where: {
+                    id: mcId,
+                    microcontrollerTypeId: mctId,
+                }
+            });
+
+            if(!mcu) return {count: 0};
+
+            // B3. Xóa liên kết của tất cả Device thuộc MCU
+            await tx.device.updateMany({
+                where: {microcontrollerId: mcId},
+                data: {
+                    microcontrollerId: null,
+                    gpio: null,
+                    bindingStatus: BindingStatus.unbind,
+                    pendingCommandId: null,
+                }
+            });
+
+            // B4. Xóa MCU
+            return await tx.microcontroller.deleteMany({
+                where: {
+                    id: mcId,
+                    microcontrollerTypeId: mctId,
+                }
+            });
+        });
     }
 }
 

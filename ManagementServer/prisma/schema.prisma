@@ -79,12 +79,23 @@ model DeviceType {
 }
 
 // 5. device // quan hệ với user, microcontroller, devicetype, taggroup, schedule
+enum BindingStatus {
+  unbind
+  pending
+  binded
+}
+
 model Device {
   id          Int      @id @default(autoincrement())
   gpio        Int?
   description String?
   deviceName  String?
   createAt    DateTime @default(now())
+
+  bindingStatus    BindingStatus @default(unbind)
+  pendingCommandId String?       @unique
+
+  updateAt    DateTime @updatedAt
 
   // khóa ngoại
   userId Int

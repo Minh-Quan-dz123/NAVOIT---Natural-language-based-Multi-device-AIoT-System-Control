@@ -4,6 +4,18 @@ import * as Joi from 'joi';
 
 import { PrismaModule } from './prisma/prisma.module';
 
+import { AuthModule } from './publicApi/1_auth/auth.module';
+import { UserModule } from './publicApi/2_user/user.module';
+import { MicrocontrollerTypeModule } from './publicApi/3_microControllerType/microControllerType.module';
+import { MicrocontrollerModule } from './publicApi/4_microController/microcontroller.module';
+import { DeviceTypeModule } from './publicApi/5_deviceType/deviceType.module';
+import { DeviceModule } from './publicApi/6_device/device.module';
+import { TagModule } from './publicApi/7_tag/tag.module';
+import { ScheduleModule } from './publicApi/8_schedule/schedule.module';
+import { NlpModule } from './publicApi/9_nlp/nlp.module';
+import { SyncHttpModule } from './publicApi/10_ sync_http/sync.module';
+import { MqttSubcriberModule } from './mqtt-websocketApi/subcriberManager/mqttSubcriber.module';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -23,6 +35,13 @@ import { PrismaModule } from './prisma/prisma.module';
         // internal key
         INTERNAL_KEY: Joi.string().min(32).required(),
         NLP_SERVER_URL: Joi.string(),
+
+        // mqtt 
+        MQTT_URL: Joi.string().required(),
+        MQTT_USERNAME: Joi.string().required(),
+        MQTT_PASSWORD: Joi.string().required(),
+        MQTT_CLIENT_ID: Joi.string().required(),
+
       }),
 
       validationOptions: {
@@ -35,6 +54,18 @@ import { PrismaModule } from './prisma/prisma.module';
     }),
     
     PrismaModule,
+
+    AuthModule,
+    UserModule,
+    MicrocontrollerTypeModule,
+    MicrocontrollerModule,
+    DeviceTypeModule,
+    DeviceModule,
+    TagModule,
+    ScheduleModule,
+    NlpModule,
+    SyncHttpModule,
+    MqttSubcriberModule,
   ],
   controllers: [],
   providers: [],

@@ -24,14 +24,12 @@ enum class WiFiCommandType
 };
 
 // 3. Command dùng cho Queue (gói dữ liệu được đưa vào Queue)
-// ┌─────────────────────────────────────┐
-// │ WiFiCommand                         │
-// ├──────────────┬──────────────────────┤
-// │ type         │ CONNECT              │
-// │ ssid         │ HomeWiFi             │
-// │ password     │ 12345678             │
-// │ bssid        │ AA:BB:CC:DD:EE:FF    │
-// └──────────────┴──────────────────────┘
+// │ WiFiCommand                         
+// │ type         │ CONNECT              
+// │ ssid         │ HomeWiFi             
+// │ password     │ 12345678             
+// │ bssid        │ AA:BB:CC:DD:EE:FF    
+
 struct WiFiCommand
 {
     WiFiCommandType type;

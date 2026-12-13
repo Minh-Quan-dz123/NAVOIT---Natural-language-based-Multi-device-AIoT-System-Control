@@ -55,13 +55,53 @@ export class UserService
 
     // 3. xóa user  - jwt, admin
     // DELETE /user/{id}
+    // vì nó còn liên kết Device và MCU, do đó khi xóa user thì sẽ xóa hết device của nó 
+    // MCU thì chỉ đặt lại owner = null
+  
     async delete(idParam: number, idJwt: number, role: Role)
     {
-        if((role === Role.user) && (idParam != idJwt)) throw new ForbiddenException("Bạn không có quyền truy cập thông tin người khác");
-        return await this.prismaService.user.delete({
-            where: { id: (role === Role.admin)? idParam: idJwt},
-            omit: {password: true},
-        })
+        // B1. kiểm tra quyền truy cập
+        if(role === Role.user && idParam !== idJwt) throw new ForbiddenException("Bạn không có quyền truy cập thông tin người khác");
+        const userId = (role === Role.admin) ? idParam : idJwt;
+
+        return await this.prismaService.$transaction(async (tx) =>
+        {
+            // B2. kiểm tra User có tồn tại không
+            const user = await tx.user.findUnique({where: {id: userId}});
+            if(!user) throw new NotFoundException("Không tồn tại người dùng này");
+
+            // B3. xóa toàn bộ lịch của User
+            await tx.schedule.deleteMany({
+                where: {device: {userId: userId}}
+            });
+
+            // B4. xóa toàn bộ Device của User
+            await tx.device.deleteMany({
+                where: {userId: userId}
+            });
+
+            // B5. xóa toàn bộ Tag của User
+            await tx.tag.deleteMany({
+                where: {tagGroup: {userId: userId}}
+            });
+
+            // B6. xóa toàn bộ TagGroup của User
+            await tx.tagGroup.deleteMany({
+                where: {userId: userId}
+            });
+
+            // B7. Giải phóng quyền sở hữu MCU
+            await tx.microcontroller.updateMany({
+                where: {userId: userId},
+                data: {userId: null}
+            });
+
+            // B8. xóa User
+            return await tx.user.delete({
+                where: {id: userId},
+                omit: {password: true}
+            });
+        });
     }
 
     // 4. thay đổi thông tin tài khoản - username, phone - jwt , admin
@@ -121,4 +161,62 @@ export class UserService
             }
         })
     }
+
+    // 0. GET /user/catalog
+    async getCatalog(userId: number)
+    {
+        const user = await this.prismaService.user.findUnique({
+            where: {id: userId},
+            omit: {password: true}, // ko lấy
+            include: {
+                // 1. Danh sách vi điều khiển
+                microcontrollers: {
+                    include: {microcontrollerType: true,},
+                    orderBy: {id: "asc"},
+                },
+
+                // 2. Danh sách thiết bị
+                devices: {
+                    include: {
+                        deviceType: true,
+                        schedule: true,
+                        tagGroups: {
+                            include: {tags: true},
+                        },
+                    },
+                    orderBy: {id: "asc"},
+                },
+
+                // 3. Toàn bộ nhóm tag của user
+                tagGroups: {
+                    include: {tags: true},
+                    orderBy: {id: "asc"},
+                },
+            }
+        });
+
+        if(!user) throw new NotFoundException("Không tìm thấy người dùng");
+
+        // 4. Chuyển BigInt sang number để trả về JSON
+        const devices = user.devices.map(device =>
+        {
+            const schedule = device.schedule;
+
+            return {
+                ...device,  // sao chép toàn bộ thuộc tính của thiết bị.
+                schedule: schedule === null ? null : {
+                    ...schedule,
+                    scheduledStartAt: schedule.scheduledStartAt === null ? null : Number(schedule.scheduledStartAt),
+                    scheduledEndAt: schedule.scheduledEndAt === null ? null : Number(schedule.scheduledEndAt),
+                    expiresAt: schedule.expiresAt === null ? null : Number(schedule.expiresAt),
+                },
+            };
+        });
+
+        return {
+            ...user,
+            devices: devices,
+        };
+    }
+
 }

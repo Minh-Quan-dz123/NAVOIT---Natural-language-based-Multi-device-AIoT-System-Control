@@ -678,7 +678,6 @@ namespace
 
         // Chuyển String action thành DeviceAction
         DeviceAction deviceAction;
-
         if (strcasecmp(action, "on") == 0) deviceAction = DeviceAction::ON;
         else if (strcasecmp(action, "off") == 0) deviceAction = DeviceAction::OFF;
         else if (strcasecmp(action, "cancel_schedule") == 0) deviceAction = DeviceAction::CANCEL_SCHEDULE;
@@ -860,7 +859,7 @@ namespace
             // 20.3.4. DEVICE_CONTROL_REQUEST
             else if (strcmp(command, "DEVICE_CONTROL_REQUEST") == 0) processDeviceControl(root);
 
-            // 20.3.5.
+            // 20.3.5. REFRESH_SCHEDULE_REQUEST
             else if (strcmp(command, "REFRESH_SCHEDULE_REQUEST") == 0) processRefreshSchedule(root);
 
         }

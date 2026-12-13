@@ -11,6 +11,7 @@ import { JwtVerify } from "../../guards/jwtGuard/jwtAuth.guard";
     imports: [
         PrismaModule,
         JwtModule.registerAsync({
+            global: true, // dùng cho websocket
             inject: [ConfigService],
             useFactory: (configService: ConfigService) => ({
                 privateKey: readFileSync(configService.getOrThrow<string>("JWT_PRIVATE_KEY_PATH"), 'utf8'),

@@ -1,80 +1,847 @@
-1. Lỗi
-Exception	                    HTTP	    Khi nào sử dụng
-BadRequestException	            400	        Dữ liệu đầu vào không hợp lệ
-UnauthorizedException	        401	        Sai mật khẩu, JWT không hợp lệ
-ForbiddenException	            403	        Không có quyền thực hiện
-NotFoundException	            404	        Không tìm thấy bản ghi
-ConflictException	            409	        Username, phone hoặc GPIO bị trùng
-UnprocessableEntityException	422	        Dữ liệu đúng định dạng nhưng không đáp ứng nghiệp vụ
-TooManyRequestsException*	    429	        Gửi quá nhiều request
-InternalServerErrorException	500	        Lỗi xử lý bên trong Server
-BadGatewayException	            502	        Phản hồi không hợp lệ từ Server khác
-ServiceUnavailableException	    503 	    Dịch vụ tạm thời không khả dụng
-GatewayTimeoutException	        504	        Server khác không phản hồi đúng hạn
+======================================================================
+1. EXCEPTION VÀ PRISMA ERROR
+======================================================================
+
+1.1. Các Exception trong NestJS
+----------------------------------------------------------------------
+
+Exception                          HTTP    Ý nghĩa
+----------------------------------------------------------------------
+BadRequestException                400     Dữ liệu đầu vào không hợp lệ
+UnauthorizedException              401     Sai mật khẩu, JWT không hợp lệ
+ForbiddenException                 403     Không có quyền thực hiện
+NotFoundException                  404     Không tìm thấy bản ghi
+ConflictException                  409     Username, phone, GPIO bị trùng
+UnprocessableEntityException       422     Dữ liệu đúng định dạng nhưng
+                                           không đáp ứng nghiệp vụ
+TooManyRequestsException*           429     Gửi quá nhiều request
+InternalServerErrorException        500     Lỗi xử lý bên trong Server
+BadGatewayException                 502     Phản hồi không hợp lệ từ Server khác
+ServiceUnavailableException         503     Dịch vụ tạm thời không khả dụng
+GatewayTimeoutException             504     Server khác phản hồi quá hạn
+
+(*) NestJS không cung cấp sẵn TooManyRequestsException trong @nestjs/common.
+    Có thể sử dụng HttpException với HttpStatus.TOO_MANY_REQUESTS
+    hoặc ThrottlerException từ @nestjs/throttler.
 
 
-Prisma có hệ thống mã lỗi riêng, không phải mã HTTP. 
-Prisma Documentation
+1.2. Các mã lỗi của Prisma
+----------------------------------------------------------------------
 
-Mã lỗi	Ý nghĩa
-P1000	Sai tài khoản hoặc mật khẩu database
-P1001	Không kết nối được database
-P1002	Kết nối database quá thời gian chờ
-P1012	Cấu hình hoặc schema không hợp lệ
-P2000	Dữ liệu vượt quá độ dài cho phép
-P2002	Vi phạm ràng buộc unique
-P2003	Vi phạm ràng buộc khóa ngoại
-P2011	Vi phạm ràng buộc NOT NULL
-P2024	Hết thời gian chờ lấy kết nối database
-P2025	Không tìm thấy bản ghi cần thiết để thực hiện thao tác
-P2034	Xung đột ghi dữ liệu hoặc deadlock trong transaction
+Prisma có hệ thống mã lỗi riêng, không phải mã HTTP.
 
-Kiểu lỗi	                        Ý nghĩa
-PrismaClientKnownRequestError	    Lỗi truy vấn đã biết, có mã lỗi như P2002
-PrismaClientUnknownRequestError	    Lỗi truy vấn chưa xác định
-PrismaClientValidationError	        Tham số truy vấn không hợp lệ
-PrismaClientInitializationError	    Lỗi khởi tạo Prisma Client
-PrismaClientRustPanicError	        Lỗi nghiêm trọng của Query Engine
+Mã lỗi      Ý nghĩa
+----------------------------------------------------------------------
+P1000       Sai tài khoản hoặc mật khẩu database
+P1001       Không kết nối được database
+P1002       Kết nối database quá thời gian chờ
+P1012       Cấu hình hoặc schema không hợp lệ
+
+P2000       Dữ liệu vượt quá độ dài cho phép
+P2002       Vi phạm ràng buộc UNIQUE
+P2003       Vi phạm ràng buộc khóa ngoại (Foreign Key)
+P2011       Vi phạm ràng buộc NOT NULL
+P2024       Hết thời gian chờ lấy kết nối database
+P2025       Không tìm thấy bản ghi cần thiết để thực hiện thao tác
+P2034       Xung đột ghi dữ liệu hoặc deadlock trong transaction
+
+
+1.3. Các kiểu lỗi của Prisma
+----------------------------------------------------------------------
 
 PrismaClientKnownRequestError
-=> P2002 — Trùng dữ liệu unique↳ P2003 — Vi phạm khóa ngoại↳ P2025 — Không tìm thấy bản ghi
+    - Lỗi truy vấn đã biết, có mã lỗi cụ thể.
+    - Truy cập mã lỗi thông qua error.code.
+
+    Ví dụ:
+        P2002: Vi phạm ràng buộc UNIQUE
+        P2003: Vi phạm ràng buộc khóa ngoại
+        P2025: Không tìm thấy bản ghi
 
 PrismaClientInitializationError
-=> P1000 — Sai thông tin xác thực database↳ P1001 — Không kết nối được database↳ P1002 — Connection timeout
+    - Lỗi khởi tạo Prisma Client.
+    - Có thể chứa mã lỗi thông qua error.errorCode.
+
+    Ví dụ:
+        P1000: Sai thông tin xác thực database
+        P1001: Không kết nối được database
+        P1002: Connection timeout
 
 PrismaClientUnknownRequestError
-=> Không có mã lỗi
+    - Lỗi truy vấn chưa xác định.
+    - Không có mã lỗi cụ thể.
 
 PrismaClientValidationError
-=> Không có mã lỗi
+    - Tham số truy vấn không hợp lệ.
+    - Không có mã lỗi cụ thể.
 
 PrismaClientRustPanicError
-=> Không có mã lỗi
+    - Lỗi nghiêm trọng của Query Engine viết bằng Rust.
+    - Không có mã lỗi cụ thể.
 
 
 
-2. Context
-// context: ExecutionContext (làm việc với context của request)
-// Phương thức	Giá trị trả về
-// context.getClass()	Class Controller đang được gọi
-// context.getHandler()	Phương thức Controller đang được gọi
-// context.getType()	Loại ngữ cảnh: HTTP, RPC, WebSocket...
-// context.getArgs()	Mảng các đối số của ngữ cảnh thực thi
-    // [request, response, next]
-// context.getArgByIndex(index)	Đối số tại vị trí index
-// context.switchToHttp()	Đối tượng hỗ trợ truy cập ngữ cảnh HTTP
-    // Phương thức này trả về một đối tượng có ba phương thức:
-    // Phương thức	Giá trị trả về
-    // getRequest()	HTTP Request
-    // getResponse()	HTTP Response
-    // getNext()	Hàm next của HTTP adapter, nếu có
-// context.switchToRpc()	Đối tượng hỗ trợ truy cập ngữ cảnh RPC
-// context.switchToWs()	Đối tượng hỗ trợ truy cập ngữ cảnh WebSocket
+======================================================================
+2. EXECUTION CONTEXT VÀ REFLECTOR
+======================================================================
+
+2.1. ExecutionContext
+----------------------------------------------------------------------
+
+ExecutionContext được sử dụng để làm việc với ngữ cảnh thực thi,
+chẳng hạn như trong Guard, Interceptor.
+
+Phương thức                     Giá trị trả về
+----------------------------------------------------------------------
+
+context.getClass()              Class Controller đang được gọi
+
+context.getHandler()            Phương thức Controller đang được gọi
+
+context.getType()               Loại ngữ cảnh: HTTP, RPC, WebSocket...
+
+context.getArgs()               Mảng các đối số của ngữ cảnh thực thi
+                                Ví dụ với HTTP Express:
+                                [request, response, next]
+
+context.getArgByIndex(index)    Đối số tại vị trí index
+
+context.switchToHttp()          Đối tượng hỗ trợ truy cập ngữ cảnh HTTP
+
+context.switchToRpc()           Đối tượng hỗ trợ truy cập ngữ cảnh RPC
+
+context.switchToWs()            Đối tượng hỗ trợ truy cập WebSocket
 
 
-// Reflector (đọc metadata của 1 api) có bốn phương thức đọc metadata chính:
-// Phương thức	Chức năng
-// get()	    Đọc metadata của một đối tượng
-// getAll()	    Đọc metadata của nhiều đối tượng
-// getAllAndOverride()	Lấy metadata đầu tiên khác undefined theo thứ tự ưu tiên
-// getAllAndMerge()	    Gộp metadata từ nhiều đối tượng
+Các phương thức của context.switchToHttp():
+
+    getRequest()                HTTP Request
+
+    getResponse()               HTTP Response
+
+    getNext()                   Hàm next của HTTP Adapter, nếu có
+
+
+Ví dụ:
+
+    const request = context.switchToHttp().getRequest();
+    const response = context.switchToHttp().getResponse();
+
+    const controller = context.getClass();
+    const handler = context.getHandler();
+
+
+2.2. Reflector
+----------------------------------------------------------------------
+
+Reflector được sử dụng để đọc metadata được khai báo trên
+Controller hoặc phương thức Controller.
+
+Phương thức                 Chức năng
+----------------------------------------------------------------------
+
+get()                       Đọc metadata của một đối tượng.
+
+getAll()                    Đọc metadata của nhiều đối tượng.
+
+getAllAndOverride()         Lấy metadata đầu tiên khác undefined
+                            theo thứ tự ưu tiên.
+
+getAllAndMerge()            Gộp metadata từ nhiều đối tượng.
+
+
+Ví dụ:
+
+    @SetMetadata("roles", ["admin"])
+
+    const roles = this.reflector.getAllAndOverride<string[]>(
+        "roles",
+        [context.getHandler(), context.getClass()]
+    );
+
+
+
+======================================================================
+3. SWAGGER
+======================================================================
+
+3.1. Các Swagger Decorator thường dùng
+----------------------------------------------------------------------
+
+Decorator                       Chức năng
+----------------------------------------------------------------------
+
+@ApiTags()                      Phân nhóm API
+
+@ApiOperation()                 Mô tả chức năng API
+
+@ApiResponse()                  Mô tả Response
+
+@ApiParam()                     Mô tả tham số trên đường dẫn URL
+
+@ApiQuery()                     Mô tả Query Parameter
+
+@ApiBody()                      Mô tả Request Body
+
+@ApiHeader()                    Mô tả Request Header
+
+@ApiBearerAuth()                Khai báo xác thực Bearer Token
+
+@ApiProperty()                  Mô tả thuộc tính trong DTO
+                                Mặc định là bắt buộc
+
+@ApiPropertyOptional()          Mô tả thuộc tính không bắt buộc trong DTO
+
+@ApiConsumes()                  Khai báo kiểu nội dung Request
+
+@ApiProduces()                  Khai báo kiểu nội dung Response
+
+@ApiExcludeEndpoint()           Ẩn một API khỏi Swagger
+
+@ApiExcludeController()         Ẩn toàn bộ Controller khỏi Swagger
+
+
+
+3.2. @ApiOperation()
+----------------------------------------------------------------------
+
+Chức năng: Mô tả thông tin và chức năng của API.
+
+Ví dụ:
+
+    @ApiOperation({
+        summary: 'Tạo thiết bị',
+        description: 'Tạo thiết bị mới thuộc sở hữu của người dùng',
+        operationId: 'createDevice',
+        deprecated: false
+    })
+
+
+Thuộc tính          Ý nghĩa
+----------------------------------------------------------------------
+summary             Mô tả ngắn
+description         Mô tả chi tiết
+operationId         Định danh của API
+deprecated          Đánh dấu API đã lỗi thời
+tags                Nhóm của API
+externalDocs        Tài liệu tham khảo bên ngoài
+
+
+
+3.3. @ApiResponse()
+----------------------------------------------------------------------
+
+Chức năng: Mô tả dữ liệu và trạng thái phản hồi của API.
+
+Ví dụ:
+
+    @ApiResponse({
+        status: 200,
+        description: 'Lấy thiết bị thành công',
+        type: DeviceResponseDto,
+        isArray: true
+    })
+
+
+Thuộc tính          Ý nghĩa
+----------------------------------------------------------------------
+status              HTTP Status Code
+description         Mô tả phản hồi
+type                Kiểu dữ liệu trả về
+isArray             Dữ liệu trả về có phải mảng không
+schema              Tự định nghĩa cấu trúc Response
+headers             Các Header của Response
+content             Nội dung Response theo Media Type
+
+
+
+3.4. @ApiParam()
+----------------------------------------------------------------------
+
+Chức năng: Mô tả tham số nằm trên đường dẫn URL.
+
+Ví dụ: GET /device/12
+
+    @ApiParam({
+        name: 'id',
+        type: Number,
+        required: true,
+        example: 12,
+        description: 'ID của thiết bị'
+    })
+
+
+Thuộc tính          Ý nghĩa
+----------------------------------------------------------------------
+name                Tên tham số
+type                Kiểu dữ liệu
+required            Bắt buộc hay không
+                    (Path Parameter luôn bắt buộc)
+example             Giá trị ví dụ
+description         Mô tả tham số
+enum                Tập giá trị được khai báo
+
+
+
+3.5. @ApiQuery()
+----------------------------------------------------------------------
+
+Chức năng: Mô tả các tham số Query trên URL.
+
+Ví dụ: GET /device?page=1&limit=10
+
+    @ApiQuery({
+        name: 'page',
+        type: Number,
+        required: false,
+        example: 1,
+        description: 'Số trang'
+    })
+
+
+Thuộc tính          Ý nghĩa
+----------------------------------------------------------------------
+name                Tên Query Parameter
+type                Kiểu dữ liệu
+required            Bắt buộc hay không
+example             Giá trị ví dụ
+description         Mô tả tham số
+enum                Tập giá trị được khai báo
+
+
+
+3.6. @ApiBody()
+----------------------------------------------------------------------
+
+Chức năng: Mô tả cấu trúc dữ liệu Request Body.
+
+Ví dụ:
+
+    @ApiBody({
+        type: CreateDeviceDto,
+        required: true,
+        description: 'Thông tin thiết bị cần tạo'
+    })
+
+
+Thuộc tính          Ý nghĩa
+----------------------------------------------------------------------
+type                Class DTO
+required            Body có bắt buộc không
+description         Mô tả Body
+isArray             Body có phải mảng không
+schema              Tự định nghĩa cấu trúc Body
+examples            Các mẫu dữ liệu đầu vào
+
+
+
+3.7. @ApiProperty() và @ApiPropertyOptional()
+----------------------------------------------------------------------
+
+Chức năng: Mô tả các thuộc tính bên trong DTO.
+
+    @ApiProperty()          : Mặc định thuộc tính bắt buộc.
+    @ApiPropertyOptional()  : Thuộc tính không bắt buộc.
+
+
+Ví dụ:
+
+    @ApiProperty({
+        type: String,
+        example: 'Đèn phòng khách',
+        description: 'Tên thiết bị',
+        required: true,
+        minLength: 1,
+        maxLength: 150
+    })
+    deviceName!: string;
+
+
+Thuộc tính          Ý nghĩa
+----------------------------------------------------------------------
+type                Kiểu dữ liệu
+example             Giá trị ví dụ
+description         Mô tả thuộc tính
+required            Bắt buộc hay không
+default             Giá trị mặc định
+nullable            Có chấp nhận null không
+enum                Tập giá trị cho phép
+isArray             Có phải mảng không
+
+// Ràng buộc đối với chuỗi
+
+minLength           Độ dài chuỗi tối thiểu
+maxLength           Độ dài chuỗi tối đa
+
+// Ràng buộc đối với số
+
+minimum             Giá trị số tối thiểu
+maximum             Giá trị số tối đa
+
+// Ràng buộc đối với mảng
+
+minItems            Số phần tử mảng tối thiểu
+maxItems            Số phần tử mảng tối đa
+
+
+
+======================================================================
+LƯU Ý
+======================================================================
+
+Các Swagger Decorator chỉ có chức năng mô tả tài liệu API.
+
+    - Không thực hiện xác thực JWT.
+    - Không thực hiện phân quyền.
+    - Không thực hiện validation dữ liệu.
+    - Không trực tiếp thay đổi HTTP Status Code.
+
+Muốn thực hiện các chức năng trên cần sử dụng:
+
+    Guard                   : Xác thực và phân quyền.
+    class-validator         : Khai báo các điều kiện validation.
+    ValidationPipe          : Thực thi validation dữ liệu đầu vào.
+    Exception               : Trả về lỗi HTTP.
+    @HttpCode()             : Thay đổi HTTP Status Code thành công.
+
+======================================================================
+
+======================================================================
+AXIOS - GỬI HTTP REQUEST TỪ NESTJS TỚI SERVER KHÁC
+======================================================================
+
+Axios là thư viện dùng để gửi HTTP Request tới một API hoặc Server khác.
+
+Axios hỗ trợ:
+    - GET, POST, PUT, PATCH, DELETE.
+    - Gửi Request Body, Header, Query Parameters.
+    - Cấu hình Timeout.
+    - Xử lý HTTP Response và Exception.
+    - Sử dụng Promise và async/await.
+
+Có thể sử dụng Axios trực tiếp trong NestJS mà không cần HttpModule.
+
+
+======================================================================
+1. CÀI ĐẶT THƯ VIỆN
+======================================================================
+
+npm install axios
+
+Import thư viện:
+
+    import axios from "axios";
+
+Nếu sử dụng Axios trực tiếp thì:
+    - Không cần cài @nestjs/axios.
+    - Không cần import HttpModule vào Module.
+    - Không cần inject HttpService vào constructor.
+
+
+======================================================================
+2. SỬ DỤNG AXIOS TRỰC TIẾP
+======================================================================
+
+// GET Request
+
+const response = await axios.get("http://localhost:8000/device");
+
+// POST Request
+
+const response = await axios.post("http://localhost:8000/command", {
+    text: "Bật đèn phòng khách"
+});
+
+return response.data;
+
+
+======================================================================
+3. TẠO AXIOS CLIENT RIÊNG BẰNG axios.create()
+======================================================================
+
+Nếu thường xuyên gọi API tới cùng một Server thì nên sử dụng
+axios.create() để cấu hình các thông số dùng chung.
+
+Ví dụ: tạo HTTP Client phục vụ gọi API tới NLP Server.
+
+
+3.1. Khai báo biến môi trường trong file .env
+----------------------------------------------------------------------
+
+NLP_SERVER_URL=http://localhost:8000
+NLP_SERVER_TIMEOUT=10000
+NLP_SERVER_KEY=your-secret-key
+
+
+3.2. Khởi tạo Axios Client trong Service
+----------------------------------------------------------------------
+
+import { Injectable } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import axios from "axios";
+
+@Injectable()
+export class NlpClientService
+{
+    private readonly client;
+
+    constructor(configService: ConfigService)
+    {
+        this.client = axios.create({
+            baseURL: configService.getOrThrow<string>("NLP_SERVER_URL"),
+            timeout: Number(configService.get("NLP_SERVER_TIMEOUT", 10000)),
+            headers: {
+                "Content-Type": "application/json",
+                "X-Internal-Key": configService.getOrThrow<string>("NLP_SERVER_KEY")
+            }
+        });
+    }
+}
+
+
+3.3. Ý nghĩa các thuộc tính
+----------------------------------------------------------------------
+
+baseURL             Địa chỉ gốc của Server cần gọi API.
+
+timeout             Thời gian chờ phản hồi tối đa, tính bằng ms.
+                    Ví dụ: 10000 = 10 giây.
+
+headers             Các HTTP Header mặc định được gửi kèm Request.
+
+Content-Type        HTTP Header tiêu chuẩn, mô tả định dạng Request Body.
+
+X-Internal-Key      HTTP Header tự định nghĩa, dùng để xác thực giữa
+                    các Server. Server nhận phải đọc và kiểm tra Key này.
+
+
+======================================================================
+4. SỬ DỤNG AXIOS CLIENT
+======================================================================
+
+Sau khi khởi tạo client bằng axios.create(), có thể sử dụng client
+để gọi API mà không cần khai báo lại baseURL, timeout và headers.
+
+Cú pháp:
+
+    this.client.get(url, config);
+    this.client.post(url, data, config);
+    this.client.put(url, data, config);
+    this.client.patch(url, data, config);
+    this.client.delete(url, config);
+
+Trong đó:
+
+    url                 Đường dẫn API.
+    data                Request Body.
+    config              Cấu hình riêng cho Request, không bắt buộc.
+
+
+4.1. GET Request
+----------------------------------------------------------------------
+
+const response = await this.client.get("/device");
+
+return response.data;
+
+
+4.2. GET Request có Query Parameters
+----------------------------------------------------------------------
+
+const response = await this.client.get("/device", {
+    params: {
+        userId: 1,
+        page: 2
+    }
+});
+
+Request được gửi tới:
+
+    GET http://localhost:8000/device?userId=1&page=2
+
+
+4.3. POST Request
+----------------------------------------------------------------------
+
+const response = await this.client.post("/parse-command", {
+    text: "Bật đèn phòng khách"
+});
+
+return response.data;
+
+
+4.4. PUT Request
+----------------------------------------------------------------------
+
+const response = await this.client.put("/device/1", {
+    description: "Đèn phòng khách"
+});
+
+return response.data;
+
+
+4.5. PATCH Request
+----------------------------------------------------------------------
+
+const response = await this.client.patch("/device/1", {
+    status: "ON"
+});
+
+return response.data;
+
+
+4.6. DELETE Request
+----------------------------------------------------------------------
+
+const response = await this.client.delete("/device/1");
+
+return response.data;
+
+
+4.7. Bổ sung Header riêng cho từng Request
+----------------------------------------------------------------------
+
+const response = await this.client.post("/parse-command", {
+    text: "Bật đèn"
+}, {
+    headers: {
+        "Authorization": `Bearer ${token}`
+    }
+});
+
+
+======================================================================
+5. CẤU TRÚC HTTP RESPONSE CỦA AXIOS
+======================================================================
+
+const response = await this.client.post("/parse-command", {
+    text: "Bật đèn phòng khách"
+});
+
+Các thuộc tính của response:
+
+    response.data           Dữ liệu trong Response Body.
+    response.status         HTTP Status Code.
+    response.statusText     Nội dung mô tả Status Code (có thể rỗng).
+    response.headers        HTTP Response Headers.
+    response.config         Cấu hình của Request đã gửi.
+    response.request        Đối tượng Request bên dưới của Axios.
+
+Thông thường, chỉ cần lấy:
+
+    return response.data;
+
+
+======================================================================
+6. QUY ĐỊNH KIỂU DỮ LIỆU TRẢ VỀ
+======================================================================
+
+Có thể sử dụng Generic để quy định kiểu dữ liệu của response.data.
+
+Ví dụ:
+
+interface ExtractTagsResult
+{
+    tags: string[];
+}
+
+interface NlpResult
+{
+    intent: string;
+    tags: string[];
+    schedule: {
+        delay: number | null;
+        duration: number | null;
+        scheduledStartAt: number | null;
+        scheduledEndAt: number | null;
+    };
+}
+
+
+// Gọi API và quy định kiểu dữ liệu trả về
+
+const response = await this.client.post<NlpResult>("/parse-command", {
+    text: naturalCommand
+});
+
+return response.data;
+
+
+// Hoặc quy định cả kiểu trả về của phương thức
+
+async parseCommand(naturalCommand: string): Promise<NlpResult>
+{
+    const response = await this.client.post<NlpResult>("/parse-command", {
+        text: naturalCommand
+    });
+
+    return response.data;
+}
+
+Lưu ý:
+
+Generic chỉ giúp TypeScript kiểm tra kiểu dữ liệu trong quá trình
+phát triển chương trình, không thực hiện validation dữ liệu JSON
+thực tế được trả về từ Server.
+
+
+======================================================================
+7. XỬ LÝ LỖI KHI GỌI API
+======================================================================
+
+Mặc định, Axios sẽ ném lỗi nếu:
+
+    - Không kết nối được tới Server.
+    - Request vượt quá thời gian Timeout.
+    - Server trả về HTTP Status Code ngoài khoảng 200 - 299.
+
+Có thể sử dụng try-catch để xử lý.
+
+
+import { BadGatewayException, GatewayTimeoutException, ServiceUnavailableException } from "@nestjs/common";
+
+async parseCommand(naturalCommand: string)
+{
+    try
+    {
+        const response = await this.client.post("/parse-command", {
+            text: naturalCommand
+        });
+
+        return response.data;
+    }
+    catch(error)
+    {
+        if(axios.isAxiosError(error))
+        {
+            // Request vượt quá thời gian Timeout
+            if(error.code == "ECONNABORTED" || error.code == "ETIMEDOUT")
+                throw new GatewayTimeoutException("Server phản hồi quá chậm");
+
+            // Không nhận được Response từ Server
+            if(!error.response)
+                throw new ServiceUnavailableException("Không thể kết nối tới Server");
+
+            // Server trả về HTTP Status Code không thành công
+            throw new BadGatewayException("Server xử lý yêu cầu thất bại");
+        }
+
+        throw error;
+    }
+}
+
+
+Các thuộc tính thường dùng khi xử lý Axios Error:
+
+    error.code              Mã lỗi của Axios hoặc lỗi kết nối.
+    error.message           Nội dung lỗi.
+    error.response          Response từ Server nếu có.
+    error.response.status   HTTP Status Code của Response lỗi.
+    error.response.data     Response Body của lỗi.
+    error.request           Request đã được tạo nếu có.
+
+
+Các HTTP Exception được sử dụng:
+
+    BadGatewayException             502 Bad Gateway
+    ServiceUnavailableException     503 Service Unavailable
+    GatewayTimeoutException         504 Gateway Timeout
+
+
+======================================================================
+8. ĐĂNG KÝ MODULE CHỨA AXIOS CLIENT
+======================================================================
+
+File: nlp-client.module.ts
+
+import { Module } from "@nestjs/common";
+import { NlpClientService } from "./nlp-client.service";
+
+@Module({
+    providers: [NlpClientService],
+    exports: [NlpClientService]
+})
+export class NlpClientModule {}
+
+Trong đó:
+
+    providers           Đăng ký NlpClientService với NestJS.
+
+    exports             Cho phép các Module khác sử dụng
+                        NlpClientService thông qua Dependency Injection.
+
+Không cần imports: [HttpModule] vì đang sử dụng Axios trực tiếp.
+
+Nếu sử dụng ConfigService thì cần đảm bảo ConfigModule đã được
+khai báo Global hoặc được import vào NlpClientModule.
+
+Ví dụ trong AppModule:
+
+    ConfigModule.forRoot({isGlobal: true})
+
+
+======================================================================
+9. SỬ DỤNG AXIOS CLIENT TỪ MODULE KHÁC
+======================================================================
+
+Ví dụ: sử dụng NlpClientService trong TagService.
+
+
+9.1. Import NlpClientModule vào TagModule
+----------------------------------------------------------------------
+
+@Module({
+    imports: [PrismaModule, NlpClientModule],
+    providers: [TagService],
+    controllers: [TagController]
+})
+export class TagModule {}
+
+
+9.2. Inject NlpClientService vào TagService
+----------------------------------------------------------------------
+
+@Injectable()
+export class TagService
+{
+    constructor(
+        private readonly prismaService: PrismaService,
+        private readonly nlpClient: NlpClientService
+    ){}
+
+    async createDescription(userId: number, dto: PutDescription)
+    {
+        const result = await this.nlpClient.extractTags(dto.description);
+        const valueTags = result.tags;
+
+        // Tiếp tục xử lý nghiệp vụ
+    }
+}
+
+
+======================================================================
+10. PHÂN BIỆT AXIOS VÀ @nestjs/axios
+======================================================================
+
+Axios trực tiếp:
+
+    - Cài đặt: npm install axios.
+    - Import axios từ "axios".
+    - Không cần HttpModule.
+    - Không cần HttpService.
+    - Cấu hình Client bằng axios.create().
+    - Sử dụng Promise và async/await.
+
+
+@nestjs/axios:
+
+    - Cài đặt: npm install @nestjs/axios axios.
+    - Cần import HttpModule vào Module.
+    - Inject HttpService vào constructor.
+    - Có thể cấu hình bằng HttpModule.register() hoặc registerAsync().
+    - HttpService hỗ trợ RxJS Observable.
+    - Có thể sử dụng httpService.axiosRef để làm việc với Promise.
+
+
+
+======================================================================

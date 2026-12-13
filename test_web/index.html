@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Speech to Text</title>
+    <style>
+        body {
+            font-family: Arial;
+            max-width: 700px;
+            margin: 50px auto;
+        }
+
+        button {
+            padding: 12px 20px;
+            cursor: pointer;
+        }
+
+        textarea {
+            width: 100%;
+            height: 200px;
+            margin-top: 20px;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <h2>Chuyển giọng nói thành văn bản</h2>
+
+    <button onclick="recognition.start()">🎤 Bắt đầu</button>
+    <button onclick="recognition.stop()">Dừng</button>
+    <button onclick="output.value = ''">Xóa</button>
+
+    <p id="status">Chưa ghi âm</p>
+    <textarea id="output" placeholder="Văn bản nhận diện..."></textarea>
+
+    <script>
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recognition = new SpeechRecognition();
+
+        const output = document.getElementById("output");
+        const status = document.getElementById("status");
+
+        recognition.lang = "vi-VN";
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        let finalText = "";
+
+        recognition.onstart = () => {
+            finalText = output.value;
+            status.innerText = "Đang nghe...";
+        };
+
+        recognition.onend = () => {
+            status.innerText = "Đã dừng";
+        };
+
+        recognition.onresult = (event) => {
+            let interimText = "";
+
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                const text = event.results[i][0].transcript;
+
+                if (event.results[i].isFinal)
+                    finalText += text + " ";
+                else
+                    interimText += text;
+            }
+
+            output.value = finalText + interimText;
+        };
+
+        recognition.onerror = (event) => {
+            status.innerText = "Lỗi: " + event.error;
+        };
+    </script>
+</body>
+</html>

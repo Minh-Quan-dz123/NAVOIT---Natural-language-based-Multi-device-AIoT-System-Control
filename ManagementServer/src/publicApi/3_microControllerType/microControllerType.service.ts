@@ -13,9 +13,10 @@ export class MicrocontrollerTypeService
     // 1 POST /microcontrollertype/
     async createMCT(role: Role, dto: CreateMicrocontrollerType)
     {
+        dto.microcontrollerTypeName = dto.microcontrollerTypeName.trim().toLowerCase();
         if(role != Role.admin) throw new ForbiddenException("Không có quyền truy cập");
         
-        const typeName = dto.microcontrollerTypeName.toLowerCase();
+        const typeName = dto.microcontrollerTypeName;
         if(role === Role.admin)
         {
             // kiểm tra name đã tồn tại chưa, chưa thì ms cho tạo
@@ -44,13 +45,16 @@ export class MicrocontrollerTypeService
     //  GET /microcontrollertype
     async getAllMCT()
     {
-        return await this.prismaService.microcontrollerType.findMany();
+        return await this.prismaService.microcontrollerType.findMany({orderBy: { id: "asc" }});
     }
 
     // 4. sửa - chỉ admin
     // PATCH /microcontrollertype/{id}
     async update(id: number, dto: UpdateMicrocontrollerType, role: Role)
     {   
+        dto.newmicrocontrollerTypeName = dto.newmicrocontrollerTypeName.trim().toLowerCase();
+
+
         if(role != Role.admin) throw new ForbiddenException("Không có quyền truy cập");
 
         const newTypeName = dto.newmicrocontrollerTypeName.toLowerCase();
