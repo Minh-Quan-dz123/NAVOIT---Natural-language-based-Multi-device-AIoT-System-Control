@@ -1,0 +1,15 @@
+kiểm tra vncorelp, phobert tokenizer và phobert encoder
+
+1. Kiểm tra VnCoreNLP - trước đây lưu VnCoreNLP tại D:/vncorenlp.
+
+# Kiểm tra thư viện Python
+python -m pip show py-vncorenlp
+
+# Kiểm tra Java
+java -version
+
+# Kiểm tra thư mục VnCoreNLP
+Get-ChildItem D:/vncorenlp
+
+# Kiểm tra các file model
+Get-ChildItem D:/vncorenlp/models -Recurse

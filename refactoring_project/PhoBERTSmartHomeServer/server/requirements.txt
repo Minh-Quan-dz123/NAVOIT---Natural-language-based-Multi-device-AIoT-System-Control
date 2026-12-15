@@ -1,0 +1,23 @@
+# 1. Fastapi
+
+# fastapi: xây dựng ứng dụng HTTP/ASGI.
+# uvicorn: chạy ứng dụng ASGI và lắng nghe HTTP.
+# httpx: gửi HTTP request từ FastAPI sang ManagementServer.
+# python-dotenv: đọc cấu hình từ .env khi phát triển local.
+# pytest: kiểm thử.
+
+fastapi
+uvicorn[standard]
+httpx
+python-dotenv
+pydantic
+pytest
+
+
+# 2. vncorenlp
+--extra-index-url https://download.pytorch.org/whl/cpu
+py-vncorenlp    # Cung cấp API Python để sử dụng VnCoreNLP khi cài thư viện này, nó sẽ cài thêm pyjnius # Cho phép Python giao tiếp với Java để sử dụng VnCoreNLP - được từ động
+transformers    # Cung cấp các class để load PhoBERT Tokenizer và Encoder, nó sẽ tự cài thêm huggingface-hub  # Quản lý, tìm kiếm và truy xuất các file Model trong cache
+torch           # Cung cấp các phương thức tính toán Tensor, xây dựng các head, Forward, Training, Gradient
+        
+    

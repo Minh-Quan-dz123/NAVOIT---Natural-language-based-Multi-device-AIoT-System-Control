@@ -1,0 +1,31 @@
+
+{
+  "model_name": "vinai/phobert-base-v2",
+  "intents": [
+    "TURN_ON",
+    "TURN_OFF",
+    "CANCEL_SCHEDULE",
+    "QUERY_STATUS",
+    "NO_ACTION",
+    "UNKNOWN"
+  ],
+  "device_tag_labels": [
+    "O",
+    "B-TAG",
+    "I-TAG"
+  ],
+  "time_tag_labels": [
+    "O",
+    "B-DURATION",
+    "I-DURATION",
+    "B-SCHEDULED_DELAY",
+    "I-SCHEDULED_DELAY",
+    "B-SCHEDULED_START_AT",
+    "I-SCHEDULED_START_AT",
+    "B-SCHEDULED_END_AT",
+    "I-SCHEDULED_END_AT"
+  ]
+
+  
+}
+
