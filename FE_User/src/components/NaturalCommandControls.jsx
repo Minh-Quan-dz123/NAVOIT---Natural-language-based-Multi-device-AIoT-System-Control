@@ -265,7 +265,7 @@ export default function NaturalCommandControls({ onChanged })
 
                 {/* 4. KẾT QUẢ LỆNH */}
                 {result && (
-                    <div className="mt-5 rounded-xl border border-[#e1eae2] bg-[#fbfdfb] p-4 sm:p-5">
+                    <div className="mt-5 rounded-lg border border-[#e1eae2] bg-[#fbfdfb] p-4 sm:p-5">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <p className="text-xs text-[#7b9182]">

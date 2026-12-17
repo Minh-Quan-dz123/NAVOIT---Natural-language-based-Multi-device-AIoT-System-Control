@@ -1,0 +1,17 @@
+{
+    "model_name": "vinai/phobert-base-v2",
+    "max_length": 256,
+    "device": "cuda",
+    "head_name": "all",
+    "epochs": 20,
+    "batch_size": 8,
+    "learning_rate": 0.001,
+    "weight_decay": 0.01,
+    "seed": 42,
+    "vncorenlp_dir": "/kaggle/working/vncorenlp",
+    "dataset_dir": "/kaggle/working/NLP-Server/dataset",
+    "label_maps_path": "/kaggle/working/NLP-Server/dataset/config/label_maps.json",
+    "checkpoint_dir": "/kaggle/working/NLP-Server/checkpoints",
+    "report_dir": "/kaggle/working/NLP-Server/reports",
+    "run_name": "run_001"
+}

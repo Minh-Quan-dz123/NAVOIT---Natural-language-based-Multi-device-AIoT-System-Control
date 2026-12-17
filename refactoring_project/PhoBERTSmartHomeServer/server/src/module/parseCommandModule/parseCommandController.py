@@ -1,6 +1,6 @@
 from fastapi import Request, APIRouter,  Depends
-from src.module.verifyInternalKey.verifyKey import verifykey
-from src.model.predictor import ParsedCommand
+from server.src.module.verifyInternalKey.verifyKey import verifykey
+from server.src.model.predictor import ParsedCommand
 from .dto.parseCommandDto import ParseCommandRequestDto
 from .parseCommandService import parseCommandService
 

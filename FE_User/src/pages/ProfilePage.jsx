@@ -203,11 +203,11 @@ export default function ProfilePage()
                 {/* 1. Tiêu đề */}
                 <div className="flex items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-2xl font-bold text-gray-900">
+                        <h1 className="text-2xl font-semibold text-gray-900">
                         Quản lý tài khoản
                         </h1>
 
-                        <p className="mt-1 text-sm text-gray-500">
+                        <p className="mt-1 text-sm text-app-muted">
                         Xem và cập nhật thông tin cá nhân
                         </p>
                     </div>
@@ -222,7 +222,7 @@ export default function ProfilePage()
                 </div>
 
                 {/* 2. Thông tin tài khoản*/}
-                <section className="rounded-xl bg-white p-6 shadow-sm">
+                <section className="rounded-lg bg-white p-6 shadow-sm">
                     <h2 className="mb-5 text-xl font-semibold">
                         Thông tin cá nhân
                     </h2>
@@ -241,7 +241,7 @@ export default function ProfilePage()
                                 type="text"
                                 value={user.id ?? ""}
                                 disabled
-                                className={`${inputClass} bg-gray-100 text-gray-500`}
+                                className={`${inputClass} bg-gray-100 text-app-muted`}
                             />
                         </div>
 
@@ -299,7 +299,7 @@ export default function ProfilePage()
                                 type="text"
                                 value={user.role ?? ""}
                                 disabled
-                                className={`${inputClass} bg-gray-100 text-gray-500`}
+                                className={`${inputClass} bg-gray-100 text-app-muted`}
                             />
                         </div>
 
@@ -329,7 +329,7 @@ export default function ProfilePage()
 
                 {/* 3. Đổi mật khẩu */}
 
-                <section className="rounded-xl bg-white p-6 shadow-sm">
+                <section className="rounded-lg bg-white p-6 shadow-sm">
                     <h2 className="mb-5 text-xl font-semibold">
                         Đổi mật khẩu
                     </h2>

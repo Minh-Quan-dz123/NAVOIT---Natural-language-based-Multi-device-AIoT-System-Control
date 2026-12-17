@@ -2,12 +2,12 @@
 {
   "model_name": "vinai/phobert-base-v2",
   "intents": [
-    "TURN_ON",
-    "TURN_OFF",
-    "CANCEL_SCHEDULE",
-    "QUERY_STATUS",
-    "NO_ACTION",
-    "UNKNOWN"
+      "TURN_ON",
+      "TURN_OFF",
+      "CANCEL_SCHEDULE",
+      "NO_ACTION",
+      "QUERY_STATUS",
+      "UNKNOWN"
   ],
   "device_tag_labels": [
     "O",

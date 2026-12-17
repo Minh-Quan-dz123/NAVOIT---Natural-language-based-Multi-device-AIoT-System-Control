@@ -229,11 +229,11 @@ export default function AdminDeviceTypesPage()
         <div className="space-y-6">
             {/* Tiêu đề */}
             <div>
-                <h1 className="text-2xl font-bold text-gray-900">
+                <h1 className="text-2xl font-semibold text-gray-900">
                     Quản lý loại thiết bị
                 </h1>
 
-                <p className="mt-1 text-sm text-gray-500">
+                <p className="mt-1 text-sm text-app-muted">
                     Khai báo loại Device và các trạng thái cho phép
                 </p>
             </div>
@@ -258,7 +258,7 @@ export default function AdminDeviceTypesPage()
             )}
 
             {/* Form thêm / sửa */}
-            <section className="rounded-xl bg-white p-5 shadow-sm">
+            <section className="rounded-lg bg-white p-5 shadow-sm">
                 <h2 className="mb-4 text-lg font-semibold">
                     {editingId === null ? "Thêm loại thiết bị": `Chỉnh sửa loại thiết bị #${editingId}`}
                 </h2>
@@ -284,7 +284,7 @@ export default function AdminDeviceTypesPage()
                             className={inputClass}
                         />
 
-                        <p className="mt-1 text-xs text-gray-500">
+                        <p className="mt-1 text-xs text-app-muted">
                             Dùng mã không dấu, ví dụ ceiling_fan.
                         </p>
                     </div>
@@ -308,7 +308,7 @@ export default function AdminDeviceTypesPage()
                             className={inputClass}
                         />
 
-                        <p className="mt-1 text-xs text-gray-500">
+                        <p className="mt-1 text-xs text-app-muted">
                             Các trạng thái cách nhau bằng dấu phẩy.
                             Hệ thống tự chuyển thành chữ hoa.
                         </p>
@@ -342,19 +342,19 @@ export default function AdminDeviceTypesPage()
             </section>
 
             {/* Danh sách */}
-            <section className="rounded-xl bg-white p-5 shadow-sm">
+            <section className="rounded-lg bg-white p-5 shadow-sm">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                     <h2 className="text-lg font-semibold">
                         Danh sách loại thiết bị
                     </h2>
 
-                    <span className="text-sm text-gray-500">
+                    <span className="text-sm text-app-muted">
                         Tổng số: {types.length}
                     </span>
                 </div>
 
                 {loading ? (
-                    <p className="py-6 text-gray-500">
+                    <p className="py-6 text-app-muted">
                         Đang tải dữ liệu...
                     </p>
                 ) : (
@@ -436,14 +436,14 @@ export default function AdminDeviceTypesPage()
                         </table>
 
                         {types.length === 0 && (
-                            <p className="py-8 text-center text-gray-500">
+                            <p className="py-8 text-center text-app-muted">
                                 Chưa có loại thiết bị nào.
                             </p>
                         )}
                     </div>
                 )}
 
-                <p className="mt-4 text-xs text-gray-500">
+                <p className="mt-4 text-xs text-app-muted">
                     Không thể sửa hoặc xóa loại thiết bị đang
                     được Device sử dụng.
                 </p>

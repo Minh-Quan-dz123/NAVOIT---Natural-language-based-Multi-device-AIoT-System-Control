@@ -293,7 +293,7 @@ export default function ManualScheduleControls({ devices }) {
 
             {/* FORM TẠO SCHEDULE */}
             {readyDevices.length === 0 ? (
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-app-muted">
                     Chưa có Device đã liên kết và đồng bộ để tạo lịch.
                 </p>
             ) : (
@@ -497,11 +497,11 @@ export default function ManualScheduleControls({ devices }) {
                 </div>
 
                 {loadingSchedules ? (
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-app-muted">
                         Đang tải Schedule...
                     </p>
                 ) : scheduleRows.length === 0 ? (
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-app-muted">
                         Các Device của MCU này chưa có Schedule.
                     </p>
                 ) : (
@@ -519,7 +519,7 @@ export default function ManualScheduleControls({ devices }) {
                                                 `Device #${device.id}`}
                                         </p>
 
-                                        <p className="text-xs text-gray-500">
+                                        <p className="text-xs text-app-muted">
                                             Schedule #{schedule.id}
                                             {" · GPIO "}
                                             {device.gpio}
@@ -578,7 +578,7 @@ export default function ManualScheduleControls({ devices }) {
                                     </p>
                                 </div>
 
-                                <p className="mt-3 text-xs text-gray-500">
+                                <p className="mt-3 text-xs text-app-muted">
                                     Thời hạn chỉ được tính theo cấu hình.
                                     Không xác nhận MCU đã thực thi lịch.
                                 </p>

@@ -275,32 +275,32 @@ export default function AdminMicrocontrollersPage()
         <div className="space-y-6">
             {/* 1. Tiêu đề */}
             <div>
-                <h2 className="text-2xl font-bold text-gray-900">
+                <h2 className="text-2xl font-semibold text-gray-900">
                     Quản lý Microcontroller
                 </h2>
 
-                <p className="mt-1 text-sm text-gray-500">
+                <p className="mt-1 text-sm text-app-muted">
                     Tạo MCU, quản lý định danh và quyền sở hữu
                 </p>
             </div>
 
             {/* 2. Thống kê */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div className="rounded-xl bg-white p-5 shadow-sm">
-                    <p className="text-sm text-gray-500">Tổng MCU</p>
-                    <p className="mt-2 text-3xl font-bold">{total}</p>
+                <div className="rounded-lg bg-white p-5 shadow-sm">
+                    <p className="text-sm text-app-muted">Tổng MCU</p>
+                    <p className="mt-2 text-3xl font-semibold">{total}</p>
                 </div>
 
-                <div className="rounded-xl bg-white p-5 shadow-sm">
-                    <p className="text-sm text-gray-500">Đã cấp</p>
-                    <p className="mt-2 text-3xl font-bold text-green-700">
+                <div className="rounded-lg bg-white p-5 shadow-sm">
+                    <p className="text-sm text-app-muted">Đã cấp</p>
+                    <p className="mt-2 text-3xl font-semibold text-green-700">
                         {assigned}
                     </p>
                 </div>
 
-                <div className="rounded-xl bg-white p-5 shadow-sm">
-                    <p className="text-sm text-gray-500">Chưa cấp</p>
-                    <p className="mt-2 text-3xl font-bold text-orange-600">
+                <div className="rounded-lg bg-white p-5 shadow-sm">
+                    <p className="text-sm text-app-muted">Chưa cấp</p>
+                    <p className="mt-2 text-3xl font-semibold text-orange-600">
                         {unassigned}
                     </p>
                 </div>
@@ -326,7 +326,7 @@ export default function AdminMicrocontrollersPage()
             )}
 
             {/* 4. FORM TẠO/SỬA MCU */}
-            <section className="rounded-xl bg-white p-5 shadow-sm">
+            <section className="rounded-lg bg-white p-5 shadow-sm">
                 <h3 className="mb-4 text-lg font-semibold">
                     {editingId === null? "Tạo Microcontroller": `Chỉnh sửa MCU #${editingId}`}
                 </h3>
@@ -416,7 +416,7 @@ export default function AdminMicrocontrollersPage()
                                 ))}
                             </select>
 
-                            <p className="mt-2 text-xs text-gray-500">
+                            <p className="mt-2 text-xs text-app-muted">
                                 Có thể để trống và cấp quyền sau.
                             </p>
                         </div>
@@ -451,7 +451,7 @@ export default function AdminMicrocontrollersPage()
 
             {/* 5. FORM CẤP / CHUYỂN QUYỀN */}
             {assigningId !== null && (
-                <section className="rounded-xl border border-blue-200 bg-white p-5 shadow-sm">
+                <section className="rounded-lg border border-blue-200 bg-white p-5 shadow-sm">
                     <h3 className="mb-4 text-lg font-semibold">
                         Cấp / chuyển quyền MCU #{assigningId}
                     </h3>
@@ -507,7 +507,7 @@ export default function AdminMicrocontrollersPage()
                             </button>
                         </div>
 
-                        <p className="text-xs text-gray-500">
+                        <p className="text-xs text-app-muted">
                             MCU đang liên kết Device chưa được phép
                             chuyển nhượng trong Backend hiện tại.
                         </p>
@@ -516,13 +516,13 @@ export default function AdminMicrocontrollersPage()
             )}
 
             {/* 6. DANH SÁCH MCU */}
-            <section className="rounded-xl bg-white p-5 shadow-sm">
+            <section className="rounded-lg bg-white p-5 shadow-sm">
                 <h3 className="mb-4 text-lg font-semibold">
                     Danh sách MCU
                 </h3>
 
                 {loading ? (
-                    <p className="py-6 text-gray-500">
+                    <p className="py-6 text-app-muted">
                         Đang tải dữ liệu...
                     </p>
                 ) : (
@@ -624,14 +624,14 @@ export default function AdminMicrocontrollersPage()
                         </table>
 
                         {microcontrollers.length === 0 && (
-                            <p className="py-8 text-center text-gray-500">
+                            <p className="py-8 text-center text-app-muted">
                                 Chưa có Microcontroller nào.
                             </p>
                         )}
                     </div>
                 )}
 
-                <p className="mt-4 text-xs text-gray-500">
+                <p className="mt-4 text-xs text-app-muted">
                     Các thao tác sửa định danh, chuyển quyền và xóa
                     được khóa khi MCU đang có Device liên kết.
                 </p>

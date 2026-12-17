@@ -4,7 +4,11 @@ import os
 from dotenv import load_dotenv
 import secrets
 # gọi load_dotenv để tự động đọc file .env và nạp vào môi trường (khi chạy)
-load_dotenv()
+from pathlib import Path
+
+
+ENV_PATH = Path(__file__).resolve().parents[3]/".env"
+load_dotenv(ENV_PATH)
 
 # lấy biến
 internal_key = os.getenv("INTERNAL_KEY")

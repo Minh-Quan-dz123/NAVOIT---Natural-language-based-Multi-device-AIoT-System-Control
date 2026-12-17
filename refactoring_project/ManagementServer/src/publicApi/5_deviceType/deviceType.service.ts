@@ -17,7 +17,7 @@ export class DeviceTypeService
             return await this.prismaService.deviceType.create({
                 data: {
                     typeName: dto.typeName.trim().toLowerCase(),
-                    allowedStatuses: dto.allowedStatuses.map(x => x.trim().toUpperCase()),
+                    allowedStatuses: dto.allowedStatuses.map(x => x.trim().toLowerCase()),
                 }
             });
         }
@@ -51,7 +51,7 @@ export class DeviceTypeService
                 where: { id },
                 data: {
                     typeName: dto.typeName?.trim().toLowerCase(),
-                    allowedStatuses: dto.allowedStatuses?.map(x => x.trim().toUpperCase()),
+                    allowedStatuses: dto.allowedStatuses?.map(x => x.trim().toLowerCase()),
                 }
             });
         }

@@ -513,7 +513,7 @@ export default function MicrocontrollersPage()
 
 
                 {/* HEADER */}
-                <div className="flex flex-wrap items-center justify-between gap-5 rounded-xl border border-[#e1e9e3] bg-white p-6 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-5 rounded-lg border border-[#e1e9e3] bg-white p-6 shadow-sm">
 
                     <div>
                         <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-emerald-600">
@@ -524,7 +524,7 @@ export default function MicrocontrollersPage()
                             Vi điều khiển của tôi
                         </h1>
 
-                        <p className="mt-2 text-sm text-gray-500">
+                        <p className="mt-2 text-sm text-app-muted">
                             Quản lý MCU, cấu hình GPIO và Schedule
                         </p>
                     </div>
@@ -577,7 +577,7 @@ export default function MicrocontrollersPage()
                                 <span className="ml-1 text-xs">▾</span>
                             </summary>
 
-                            <div className="absolute right-0 z-30 mt-2 w-64 rounded-xl border border-[#e0e8e1] bg-white p-2 shadow-xl">
+                            <div className="absolute right-0 z-30 mt-2 w-64 rounded-lg border border-[#e0e8e1] bg-white p-2 shadow-xl">
 
                                 <p className="px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
                                     Quản lý Schedule
@@ -597,7 +597,7 @@ export default function MicrocontrollersPage()
                                         Kiểm tra Schedule
                                     </p>
 
-                                    <p className="mt-1 text-xs text-gray-500">
+                                    <p className="mt-1 text-xs text-app-muted">
                                         Đối chiếu Schedule giữa Registry và MCU
                                     </p>
                                 </button>
@@ -618,7 +618,7 @@ export default function MicrocontrollersPage()
                                         Khôi phục Schedule
                                     </p>
 
-                                    <p className="mt-1 text-xs text-gray-500">
+                                    <p className="mt-1 text-xs text-app-muted">
                                         Khôi phục lịch hợp lệ còn thiếu trên MCU
                                     </p>
                                 </button>
@@ -707,7 +707,7 @@ export default function MicrocontrollersPage()
                 )}
 
                 {scheduleSyncResult && !scheduleSyncBusy && (
-                    <div className="rounded-xl border bg-white p-4 text-sm">
+                    <div className="rounded-lg border bg-white p-4 text-sm">
                         <h3 className="mb-3 font-semibold">
                             Kết quả đồng bộ Schedule
                         </h3>
@@ -743,7 +743,7 @@ export default function MicrocontrollersPage()
                                                 GPIO {item.gpio}
                                             </p>
 
-                                            <p className="text-gray-500">
+                                            <p className="text-app-muted">
                                                 Trạng thái: {item.state}
                                             </p>
 
@@ -847,23 +847,23 @@ export default function MicrocontrollersPage()
                 </fieldset>
 
                 {/* DANH SÁCH MCU */}
-                <section className="rounded-xl bg-white p-6 shadow-sm">
+                <section className="rounded-lg bg-white p-6 shadow-sm">
                     <div className="mb-5 flex items-center justify-between">
                         <h2 className="text-lg font-semibold">
                             Danh sách MCU
                         </h2>
 
-                        <span className="text-sm text-gray-500">
+                        <span className="text-sm text-app-muted">
                             Tổng số: {microcontrollers.length}
                         </span>
                     </div>
 
                     {loading ? (
-                        <p className="py-6 text-gray-500">
+                        <p className="py-6 text-app-muted">
                             Đang tải dữ liệu...
                         </p>
                     ) : microcontrollers.length === 0 ? (
-                        <p className="py-6 text-gray-500">
+                        <p className="py-6 text-app-muted">
                             Bạn chưa được cấp vi điều khiển nào.
                         </p>
                     ) : (
@@ -871,7 +871,7 @@ export default function MicrocontrollersPage()
                             {microcontrollers.map((item) => (
                                 <div
                                     key={item.id}
-                                    className={`rounded-xl border p-4 ${
+                                    className={`rounded-lg border p-4 ${
                                         selectedId === item.id
                                             ? "border-blue-500"
                                             : "border-gray-200"
@@ -895,7 +895,7 @@ export default function MicrocontrollersPage()
 
                                     <div className="space-y-2 text-sm">
                                         <p>
-                                            <span className="text-gray-500">
+                                            <span className="text-app-muted">
                                                 MAC:
                                             </span>{" "}
                                             <span className="font-mono">
@@ -904,14 +904,14 @@ export default function MicrocontrollersPage()
                                         </p>
 
                                         <p>
-                                            <span className="text-gray-500">
+                                            <span className="text-app-muted">
                                                 Device liên kết:
                                             </span>{" "}
                                             {item.deviceCount}
                                         </p>
 
                                         <p>
-                                            <span className="text-gray-500">
+                                            <span className="text-app-muted">
                                                 Kết nối gần nhất:
                                             </span>{" "}
                                             {item.lastSeenAt
@@ -946,7 +946,7 @@ export default function MicrocontrollersPage()
 
                 {/* CHI TIẾT MCU */}
                 {selectedId !== null && (
-                    <section className="rounded-xl bg-white p-6 shadow-sm">
+                    <section className="rounded-lg bg-white p-6 shadow-sm">
 
                         <div className="mb-5 flex items-center justify-between gap-3">
                             <h2 className="text-lg font-semibold">
@@ -957,7 +957,7 @@ export default function MicrocontrollersPage()
                                 type="button"
                                 disabled={bindingBusy || refreshing || reconciling || scheduleSyncBusy}
                                 onClick={() => setSelectedId(null)}
-                                className="text-sm text-gray-500 hover:text-gray-800 disabled:opacity-50"
+                                className="text-sm text-app-muted hover:text-gray-800 disabled:opacity-50"
                             >
                                 Đóng
                             </button>
@@ -1062,7 +1062,7 @@ export default function MicrocontrollersPage()
                             </div>
 
                             {freeDevices.length === 0 && !devicesLoading && (
-                                <p className="mt-3 text-sm text-gray-500">
+                                <p className="mt-3 text-sm text-app-muted">
                                     Không có Device chưa liên kết.
                                     Hãy tạo Device logic trước.
                                 </p>
@@ -1081,11 +1081,11 @@ export default function MicrocontrollersPage()
                         </h3>
 
                         {devicesLoading ? (
-                            <p className="py-4 text-gray-500">
+                            <p className="py-4 text-app-muted">
                                 Đang tải Device...
                             </p>
                         ) : devices.length === 0 ? (
-                            <p className="py-4 text-gray-500">
+                            <p className="py-4 text-app-muted">
                                 MCU này chưa có Device liên kết.
                             </p>
                         ) : (

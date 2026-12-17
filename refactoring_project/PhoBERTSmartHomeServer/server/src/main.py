@@ -5,7 +5,7 @@ from fastapi import FastAPI
 # dùng để nó khi app khởi động thì load trọng số đã được huấn luyện vào trong model
 # lifespan là của python nhưng FastAPI tận dụng cơ chế này
 from contextlib import asynccontextmanager
-from src.model.predictor import PhoBERTPredictor
+from server.src.model.predictor import PhoBERTPredictor
 
 @asynccontextmanager
 async def appLifeManager(app: FastAPI):
@@ -49,15 +49,15 @@ from fastapi import APIRouter
 
 routerRoot = APIRouter(
     prefix="/internal",
-    tags=["NLP"],  # phục vụ swagger
+    # tags=["NLP"],  # phục vụ swagger
 )
 
 # 3.1. POST	/extract-tags	Trích xuất tag từ mô tả thiết bị	Internal Key
-from src.module.extractTagsModule.extractTagsController import extractTagsRouter
+from server.src.module.extractTagsModule.extractTagsController import extractTagsRouter
 routerRoot.include_router(extractTagsRouter)
 
 # 3.2. POST	/parse-command	Trích xuất intent, tags và schedule từ câu lệnh	Internal Key
-from src.module.parseCommandModule.parseCommandController import ParseCommandRouter
+from server.src.module.parseCommandModule.parseCommandController import ParseCommandRouter
 routerRoot.include_router(ParseCommandRouter)
 
 app.include_router(routerRoot)
@@ -69,11 +69,11 @@ def home():
 
 
 # ----Chạy server chính thức ----
-# lệnh tại/PhoBERTSmartHomeServer : python -m src.main 
+# lệnh tại/PhoBERTSmartHomeServer : python -m server.src.main
 import uvicorn
 if __name__ == "__main__":
     uvicorn.run(
-        "src.main:app", # "tên_module:tên_biến" <=> tên file/path tính từ root lại lệnh python -m src.main : tên đối tượng fastapi
+        "server.src.main:app", # "tên_module:tên_biến" <=> tên file/path tính từ root lại lệnh python -m src.main : tên đối tượng fastapi
         host="localhost",
         port=8000,
         reload=True,

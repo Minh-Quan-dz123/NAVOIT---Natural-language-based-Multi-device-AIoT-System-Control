@@ -14,7 +14,7 @@ import json
 from pathlib import Path
 from .phobertTokenizerCustom import TokenizedText
 
-# class ghép từ
+# class ghép từ - dùng cho sau khi dự đoán xong
 class CombineSubword:
     def __init__(self):
         
@@ -92,7 +92,7 @@ class CombineSubword:
     #     input_ids      = [0,     1250,  2150,   3200,       450,    680,   85,   120,     350,      700,   2],
     #     attention_mask = [1,     1,     1,      1,          1,      1,     1,    1,       1,        1,     1]
     # )
-    def extractTag(self, x: TokenizedText, classes_x: list[int|None])  -> list[str]:
+    def extractTag(self, word_ids: list[int|None], words: list[str], classes_x: list[int|None]):
 
         
         # [bật, điện, phòng khách, và, phòng, con gái] (0,1,2,3,4,5)
@@ -103,14 +103,14 @@ class CombineSubword:
         # còn có trường hợp [ đi, ệ, n] , [2,2,2 ] , [0,1,2] => thì phải loại
         # cách giải quyết là chỉ lấy word đầu tiên và dùng map như sau
         result0: dict[int, int  | None] = {} # map
-        for i, word_id in enumerate(x.word_ids):
+        for i, word_id in enumerate(word_ids):
             if (word_id is not None) and (word_id not in result0):
                 result0[word_id] = classes_x[i]  
 
         # [1:0  2:1 ... 4:1   5:2]
 
         if(result0 is None) or (len(result0) == 0):
-            return []
+            return {"entitys": [], "entitys_id": []}
         # lọc các phần tử có value = 0
         # result1: [(2,1) (4,1) (5,2)]
         
@@ -119,7 +119,7 @@ class CombineSubword:
             if value in (1, 2):
                 result1.append([key, value])
         if len(result1) == 0:
-            return []
+            return {"entitys": [], "entitys_id": []}
 
         # từ result1: [(2,1) (4,1) (5,2), (7,1), (9,2)]
         # result2 => [(2), (4,5), (7), (9)] => lấy ra được [phòng khách, phòng con gái]
@@ -146,13 +146,65 @@ class CombineSubword:
 
             word: str = ""
             for index in group:
-                w = x.segmentedText.list_segmented_word[index].value
+                w = words[index]
                 word = " ".join([word, w])
             word = word.strip().replace("_", " ")
             result3.append(word)
 
-        return result3
+        return {
+            "entitys": result3,
+            "entitys_id": result2
+        }
 
+    def extractTagNoString(self, word_ids: list[int|None], classes_x: list[int|None]):
+    
+            
+            # [bật, điện, phòng khách, và, phòng, con gái] (0,1,2,3,4,5)
+            # #               [s,  bật, điện, phòng__@@, kh, ách, và, phòng, con_@@, gái, /s] - tokens
+            # # trước đó có   [none, 0,    1,     2,       2,  2,   3,    4,    5,     5,   None] - word_ids
+            # #label id=class [-,    0,    0,     1,       -,  -,   0,    1,    2,     -,   -] "-" nghĩa là không quan tâm
+            # thuật toán: duyêt: ->  ->   ->    [(2,1)]    ->    ->  ->  [(2,1),(4,1)] -> [(2,1) (4,1) (5,2)]
+            # còn có trường hợp [ đi, ệ, n] , [2,2,2 ] , [0,1,2] => thì phải loại
+            # cách giải quyết là chỉ lấy word đầu tiên và dùng map như sau
+            result0: dict[int, int  | None] = {} # map
+            for i, word_id in enumerate(word_ids):
+                if (word_id is not None) and (word_id not in result0):
+                    result0[word_id] = classes_x[i]  
+    
+            # [1:0  2:1 ... 4:1   5:2]
+    
+            if(result0 is None) or (len(result0) == 0):
+                return []
+            # lọc các phần tử có value = 0
+            # result1: [(2,1) (4,1) (5,2)]
+            
+            result1 = []
+            for key, value in result0.items():
+                if value in (1, 2):
+                    result1.append([key, value])
+            if len(result1) == 0:
+                return []
+    
+            # từ result1: [(2,1) (4,1) (5,2), (7,1), (9,2)]
+            # result2 => [(2), (4,5), (7), (9)] => lấy ra được [phòng khách, phòng con gái]
+            
+            result2 = []
+            pt_old = [result1[0][0]] # = [2]
+            for i, pt in enumerate(result1[1:], start=1):
+                if pt[1] == 1:
+                    result2.append(pt_old)
+                    pt_old = [pt[0]]
+                if pt[1] == 2:
+                    if pt[0] == pt_old[-1]+1:
+                        pt_old.append(pt[0])
+                    else:
+                        result2.append(pt_old)
+                        pt_old = [pt[0]]
+            
+            result2.append(pt_old)
+    
+            # thu được [2, (4,5)]
+            return result2
 
     #  TRÍCH XUẤT LỊCH
     #     TokenizedText(
@@ -199,17 +251,17 @@ class CombineSubword:
     #     "scheduled_start_at": [],
     #     "scheduled_end_at": []
     # }
-    def extractTime(self, x: TokenizedText, classes_x: list[int|None])  -> list[str]:
+    def extractTime(self, word_ids: list[int|None], words: list[str], classes_x: list[int|None]):
 
         # b1.
         result0: dict[int, int  | None] = {} # map
-        for i, word_id in enumerate(x.word_ids):
+        for i, word_id in enumerate(word_ids):
             if (word_id is not None) and (word_id not in result0):
                 result0[word_id] = classes_x[i]  
 
         # result0 = {0:0, 1:0, 2:0, 3:3, 4:4, 5:0, 6:1, 7:2}
         if(result0 is None) or (len(result0) == 0):
-            return []
+            return {"entitys": [], "entitys_id": []}
         
         # B2. lọc các phần tử có value = 0
         # result1 = [(3,3), (4,4), (6,1), (7,2)]
@@ -218,7 +270,7 @@ class CombineSubword:
             if value in (1, 2, 3,4,5,6,7,8):
                 result1.append([key, value])
         if len(result1) == 0:
-            return []
+            return {"entitys": [], "entitys_id": []}
 
         # # b3. Ghép các Word theo BIO, lưu cả loại Entity
         # ví dụ result1 = [(3,3), (4,4), (5,4), (7,1), (8,2), (10,2), (11,3), (12,2)]
@@ -259,12 +311,76 @@ class CombineSubword:
 
             word: str = ""
             for index in group:
-                w = x.segmentedText.list_segmented_word[index].value
+                w = words[index]
                 word = " ".join([word, w])
             word = word.strip().replace("_", " ")
             result3.append(word)
 
-        return result3
+        return {
+            "entitys": result3,
+            "entitys_id": result2
+        }
+
+
+    def extractTimeNoString(self, word_ids: list[int|None], classes_x: list[int|None]):
+    
+            # b1.
+            result0: dict[int, int  | None] = {} # map
+            for i, word_id in enumerate(word_ids):
+                if (word_id is not None) and (word_id not in result0):
+                    result0[word_id] = classes_x[i]  
+    
+            # result0 = {0:0, 1:0, 2:0, 3:3, 4:4, 5:0, 6:1, 7:2}
+            if(result0 is None) or (len(result0) == 0):
+                return []
+            
+            # B2. lọc các phần tử có value = 0
+            # result1 = [(3,3), (4,4), (6,1), (7,2)]
+            result1 = []
+            for key, value in result0.items():
+                if value in (1, 2, 3,4,5,6,7,8):
+                    result1.append([key, value])
+            if len(result1) == 0:
+                return []
+    
+            # # b3. Ghép các Word theo BIO, lưu cả loại Entity
+            # ví dụ result1 = [(3,3), (4,4), (5,4), (7,1), (8,2), (10,2), (11,3), (12,2)]
+            # result2 = [
+            # trước đó là
+            #     [(3,3),(4,4),(5,4)], [(7,1),(8,2)], [(10,2)], [(11,3)], [(12,2)]
+            # ]
+            # điều kiện để thêm 1 phần tử q vào 1 nhóm G là 
+            # 1. nếu (phần tử đầu nhóm[1] lẻ) thì (q[1] = phần tử đầu nhóm[1]+1) và (q[0] = phần tử cuối nhóm[0] + 1) 
+            # 2. nếu (phần tử đầu nhóm[1] chẵn) thì chỉ cần q[1]=phần tử đầu nhóm[1] và (q[0] = phần tử cuối nhóm[0] + 1) 
+            # 
+            # còn lại sẽ là tạo 1 nhóm mới
+            
+            result2 = []
+            group_p = [result1[0]] # = [(3,3)]
+    
+            for i in range(1, len(result1)):
+                q = result1[i]
+                if (
+                ((group_p[0][1]%2==1) and (q[1] == group_p[0][1]+1) and (q[0] == group_p[-1][0]+1)) 
+                    or 
+                ((group_p[0][1]%2==0) and (q[1] == group_p[0][1]) and (q[0] == group_p[-1][0]+1))) :
+                    
+                    group_p.append(q)
+    
+                else :
+                    result2.append(group_p)
+                    group_p = [q]
+            result2.append(group_p )
+            # result2 [(3,3),(4,4),(5,4)], [(7,1),(8,2)], [(10,2)], [(11,3)], [(12,2)]
+    
+            return result2
+            # result22 = [[pt[0] for pt in group] for group in result2]
+            # # [[3, 4, 5], [7, 8], [10], [11], [12]]
+    
+            # return {
+            #     "result2": result2,
+            #     "result22": result22,
+            # }
 
 
 

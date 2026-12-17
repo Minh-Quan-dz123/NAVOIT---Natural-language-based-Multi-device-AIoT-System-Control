@@ -260,7 +260,7 @@ export class SyncDeviceService {
                     microcontroller_id: device.microcontroller.macAddress.trim().replace(/[:-]/g, "").toUpperCase(),
                     gpio: device.gpio,
                     detail: {
-                        action: dto.action,
+                        action: dto.action.trim().toLowerCase(),
                         duration: null,
                         scheduled_delay: null,
                         scheduled_start_at: null,

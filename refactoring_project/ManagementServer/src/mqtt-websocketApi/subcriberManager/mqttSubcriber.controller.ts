@@ -237,7 +237,9 @@ export class MqttSubcriberController
         // }
         if(payload.command == "RESTORE_STATE_REQUEST")
         {
-            return this.mqttSubcriberService.handleRestoreStateRequest(checkMcu.id, checkMcu.microcontrollerTypeId);
+            if(typeof payload.command_id !== "string" || !payload.command_id.trim()) return;
+
+            return this.mqttSubcriberService.handleRestoreStateRequest(checkMcu.id, checkMcu.microcontrollerTypeId, payload.command_id);
         }
     }
 }

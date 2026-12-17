@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@theme {
+    --color-primary: #27845A;
+    --color-primary-hover: #206D4A;
+    --color-primary-light: #E7F0EB;
+
+    --color-app-bg: #F4F6F5;
+    --color-surface: #FFFFFF;
+    --color-app-border: #DDE4DF;
+
+    --color-sidebar: #192B23;
+    --color-sidebar-active: #30483B;
+    --color-sidebar-muted: #AEC0B5;
+    --color-sidebar-accent: #36BE7B;
+
+
+    --color-app-text: #25332C;
+    --color-app-muted: #6B7870;
+
+
+    --font-sans: "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+:root {
+    font-family: var(--font-sans);
+    color-scheme: light;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    background: var(--color-app-bg);
+    color: var(--color-app-text);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+#root {
+    width: 100%;
+    min-height: 100vh;
+}
+
+button {
+    cursor: pointer;
+    transition: background-color 150ms, border-color 150ms, color 150ms;
+}
+
+button:disabled {
+    cursor: not-allowed;
+}
+
+::selection {
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #C6CFC9;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+table {
+    border-collapse: collapse;
+}
+
+thead th {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+tbody td {
+    vertical-align: middle;
+}
+
+tbody tr {
+    transition: background-color 150ms;
+}
+
+button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+

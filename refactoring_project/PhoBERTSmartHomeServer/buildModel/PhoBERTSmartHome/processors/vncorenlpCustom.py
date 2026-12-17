@@ -19,8 +19,17 @@ class SegmentText:
 
 
 class VnCoreNLPCustom:
+
+    _shared_model = None
+
     def __init__(self):
-        self.vncorenlp = VnCoreNLP(annotators=["wseg"], save_dir="D:/vncorenlp")
+        # self.vncorenlp = VnCoreNLP(annotators=["wseg"], save_dir="D:/vncorenlp")
+        # trên kaggle thì ko có ổ D
+        if VnCoreNLPCustom._shared_model is None:
+            VnCoreNLPCustom._shared_model = VnCoreNLP(annotators=["wseg"], save_dir="D:/vncorenlp")
+
+        self.vncorenlp = VnCoreNLPCustom._shared_model
+
 
     def segment(self, natural_text: str) -> SegmentText:
         # đầu vào là 1 text

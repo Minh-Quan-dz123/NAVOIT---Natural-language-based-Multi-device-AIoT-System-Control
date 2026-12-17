@@ -1,0 +1,17 @@
+1. cài router, để dùng BrowserRouter
+npm install react-router-dom 
+
+2. Cài tailwindcss
+npm install tailwindcss @tailwindcss/vite
+
+3. axios
+npm install axios
+
+4. websocket
+npm install socket.io-client
+
+5. các biểu tượng
+npm install lucide-react
+
+6. cung cấp các cấu trúc dữ liệu như SpeechRecognition, SpeechRecognitionEvent
+npm install -D @types/dom-speech-recognition

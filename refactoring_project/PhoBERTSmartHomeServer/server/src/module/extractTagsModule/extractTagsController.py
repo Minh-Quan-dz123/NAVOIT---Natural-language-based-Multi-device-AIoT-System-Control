@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, Request
 from .dto.extractTagsDto import ExtractTagsRequestDto, ExtractTagsResponseDto
-from src.module.verifyInternalKey.verifyKey import verifykey
+from server.src.module.verifyInternalKey.verifyKey import verifykey
 from .extractTagsService import extract_tags_service
 
 extractTagsRouter = APIRouter(

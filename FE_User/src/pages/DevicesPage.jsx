@@ -359,11 +359,11 @@ export default function DevicesPage()
                 {/* Vùng 1. HEADER */}
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-2xl font-bold text-gray-900">
+                        <h1 className="text-2xl font-semibold text-gray-900">
                             Quản lý thiết bị
                         </h1>
 
-                        <p className="mt-1 text-sm text-gray-500">
+                        <p className="mt-1 text-sm text-app-muted">
                             Thêm, xem và cập nhật các Device của bạn
                         </p>
                     </div>
@@ -387,29 +387,29 @@ export default function DevicesPage()
 
                 {/* Vùng 2. THỐNG KÊ */}
                 <div className="grid gap-4 sm:grid-cols-3">
-                    <div className="rounded-xl bg-white p-5 shadow-sm">
-                        <p className="text-sm text-gray-500">
+                    <div className="rounded-lg bg-white p-5 shadow-sm">
+                        <p className="text-sm text-app-muted">
                             Tổng thiết bị
                         </p>
-                        <p className="mt-2 text-3xl font-bold">
+                        <p className="mt-2 text-3xl font-semibold">
                             {total}
                         </p>
                     </div>
 
-                    <div className="rounded-xl bg-white p-5 shadow-sm">
-                        <p className="text-sm text-gray-500">
+                    <div className="rounded-lg bg-white p-5 shadow-sm">
+                        <p className="text-sm text-app-muted">
                             Chưa gắn MCU
                         </p>
-                        <p className="mt-2 text-3xl font-bold text-orange-600">
+                        <p className="mt-2 text-3xl font-semibold text-orange-600">
                             {unassigned}
                         </p>
                     </div>
 
-                    <div className="rounded-xl bg-white p-5 shadow-sm">
-                        <p className="text-sm text-gray-500">
+                    <div className="rounded-lg bg-white p-5 shadow-sm">
+                        <p className="text-sm text-app-muted">
                             Đã khai báo MCU
                         </p>
-                        <p className="mt-2 text-3xl font-bold text-blue-700">
+                        <p className="mt-2 text-3xl font-semibold text-blue-700">
                             {assigned}
                         </p>
                     </div>
@@ -435,7 +435,7 @@ export default function DevicesPage()
                 )}
 
                 {/* Vùng 3. FORM THÊM / SỬA */}
-                <section className="rounded-xl bg-white p-6 shadow-sm">
+                <section className="rounded-lg bg-white p-6 shadow-sm">
                     <h2 className="mb-4 text-lg font-semibold">
                         {editingId === null ? "Thêm thiết bị mới" : `Chỉnh sửa thiết bị #${editingId}`}     
                     </h2>
@@ -591,7 +591,7 @@ export default function DevicesPage()
 
 
                 {/* Vùng 4. DANH SÁCH DEVICE */}
-                <section className="rounded-xl bg-white p-6 shadow-sm">
+                <section className="rounded-lg bg-white p-6 shadow-sm">
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                         <h2 className="text-lg font-semibold">
                             Danh sách thiết bị
@@ -599,7 +599,7 @@ export default function DevicesPage()
 
 
                         <div className="flex flex-wrap items-center gap-3">
-                            <span className="text-sm text-gray-500">
+                            <span className="text-sm text-app-muted">
                                 Tổng số: {total}
                             </span>
 
@@ -618,11 +618,11 @@ export default function DevicesPage()
                     </div>
 
                     {loading ? (
-                        <p className="py-6 text-gray-500">
+                        <p className="py-6 text-app-muted">
                             Đang tải dữ liệu...
                         </p>
                     ) : devices.length === 0 ? (
-                        <p className="py-8 text-center text-gray-500">
+                        <p className="py-8 text-center text-app-muted">
                             Bạn chưa tạo thiết bị nào.
                         </p>
                     ) : (
@@ -668,12 +668,12 @@ export default function DevicesPage()
                                                         `Device #${device.id}`}
                                                 </p>
 
-                                                <p className="mt-1 text-xs text-gray-500">
+                                                <p className="mt-1 text-xs text-app-muted">
                                                     ID: {device.id}
                                                 </p>
 
                                                 {device.description && (
-                                                    <p className="mt-2 max-w-xs whitespace-pre-wrap break-words text-xs text-gray-500">
+                                                    <p className="mt-2 max-w-xs whitespace-pre-wrap break-words text-xs text-app-muted">
                                                         {device.description}
                                                     </p>
                                                 )}
@@ -696,7 +696,7 @@ export default function DevicesPage()
                                                             #{device.microcontrollerId}
                                                         </p>
 
-                                                        <p className="mt-1 text-xs text-gray-500">
+                                                        <p className="mt-1 text-xs text-app-muted">
                                                             GPIO {device.gpio ?? "—"}
                                                         </p>
                                                     </div>
@@ -756,7 +756,7 @@ export default function DevicesPage()
                         </div>
                     )}
 
-                    <p className="mt-4 text-xs text-gray-500">
+                    <p className="mt-4 text-xs text-app-muted">
                         Device đã liên kết MCU hoặc còn Schedule
                         có thể không được phép xóa.
                         Backend sẽ kiểm tra trước khi thực hiện.

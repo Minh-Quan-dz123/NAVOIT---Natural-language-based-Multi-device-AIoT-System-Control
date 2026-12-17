@@ -1,0 +1,162 @@
+1. đầu tiên là  BrowserRouter có sẵn trong thư viện để sử dụng navigate. 
+chỉ các component ở trong BrowserRouter thì sử dùng navigate mới có tác dụng
+- nói chuẩn thì: BrowserRouter sẽ cung cấp Router Context để các component 
+bên trong sử dụng các chức năng định tuyến.
+- Router Context chứa: 
+Thông tin	        Ví dụ
+Pathname	        /devices/12
+Search              (query parameters)	?status=on
+Hash	            #schedule
+Location state	    Dữ liệu truyền khi chuyển trang
+Navigator	        Đối tượng thực hiện điều hướng
+Navigation type	    POP, PUSH, REPLACE
+Basename	        Đường dẫn gốc của ứng dụng
+
+2. sau đó lựa chọn thiết kế là tạo component AuthProvider sẽ bọc App, 
+nhiệm vụ chính là lưu toàn bộ thông tin đăng nhập của user. để khi user hết 
+hạn token thì có thể tự điều hướng về các component khác. 
+- AuthProvider không chứa giao diện
+- AuthProvider có thể truyền xuống các component con bằng Context API 
+createContext()	    Khởi tạo Context
+Context.Provider	Cung cấp dữ liệu cho cây component bên trong
+useContext()	    Truy xuất dữ liệu từ Context
+- thật chất là việc lưu dữ liệu vào 1 bộ nhớ chung sao cho các component con 
+đều truy cập được và ko phải truyền props
+- children của AuthProvider chính là App/
+
+- vì khi vào 1 web thì web nó phải tự kiểm tra thông tin đăng nhập của user này
+rồi tự mở giao diện app. điều này có thể được triển khai bằng cách lưu thông tin đăng
+nhập của user vào sessionStorage khi đăng nhập lần đầu. 
+lần sau khi vào thì AuthProvider sẽ chủ động lấy thông tin ra call thử 1 api lên BE 
+để lấy thông tin user và lại lưu lại vào state và sessionStorage
+
+3. để chủ động mở ra trang đăng nhập hay vào home luôn thì
+children của AuthProvider là App và nó sẽ lấy thông tin từ AuthProvider
+để tự điều hướng là trả về component đăng nhập hay component Chính (component chính là chứa nhiều component nhất)
+- hiển component nào dùng if else là được 
+
+4. trong cây component App để quản lý việc chuyển từ component này mở sang component
+khác thì ở App phải khai báo Router, để các component này dùng được router thì nó phải ở trong
+cây component con của BrowserRouter, sau đó các component A->mở ra B thì dùng navigate. Thật ra
+A, B không nhất thiết phải là "ngang cấp" trong cây commponent.
+- nhưng việc thiết kế "phân cấp commponent theo router" là cần thiết
+
+5. tổ chức cây component từ App
+- level 0 - App - Chịu trách nhiệm kiểm tra trạng thái xác thực từ AuthProvider để quyết định 
+hiển thị giao diện đăng nhập hay giao diện chính.
+- Level 1 gồm:  
+a, component khung của đăng nhập - đăng ký
+trong component này có 2 commponent con cùng cấp là 
+- đăng ký 
+- đăng nhập
+
+
+b, component khung của toàn giao diện chính
+gọi là component 1.b đi cho dễ
+component này chứa 
+- 1, header nằm bên trên
+- 2, sidebar nằm bên trái, có thể mở ra mở vào để điều hướng
+- 3, component được sử dụng chính, tạm gọi là xuống
+    + X chứa các 1 trong các commponent con tại 1 thời điểm là 
+      HomePage
+      DevicesPage
+      MicrocontrollerPage
+- 4, component AI - ChatbotWidget (bản thân nó ko chứa giao diện mà là các component con)
+Đây là component quan trọng của hệ thống, mặc dù nhỏ với user nhưng phức tạp để xây dựng
+các component trong X để thực hiện các thao tác CRUD, 
+còn với component AI
+nó ban đầu có biểu tượng "ChatbotButton" khi bấm vào sẽ mở ra khung Chat 
+user có thể nhập lệnh điều khiển bằng ngôn ngữ tự nhiên, hoặc cũng có thể bấm vào
+biểu tượng micro để nhập lời nói, nói xong bấm ô vuông để dừng, và nó sẽ hiện nội dung Chat
+rồi mới bấm gửi.
+giao diện hiện lên tin nhắn của bên user, khi web nhận được tin nhắn từ kết nối websocket của server
+thì sẽ hiển thị nội dung tin nhắn bên đó, hiển thị cả message gửi về từ http luôn.
+- để xây dựng được thì riêng component này thì cần phải sử dụng
+thư viện để lấy biểu tưởng 
+    + ChatbotButton: việc quản lý state là đang mở hay đóng khung chat thì của ChatbotWidget, nó chỉ là truyền trạng thái xuống
+    + ChatbotWindow: chứa các thành phần dưới đây
+        + ChatHeader: ko có gì quan trọng, chỉ là giao diện cho đẹp, à có chứa biệu tượng Chatbot onl - thật ra nó là có kết nối websocket ko
+        + MessageList: giao diện hiển thị tin nhắn, có độ rộng = ChatHeader
+            + trong 1 MessageList chứa ChatMessage: hiển thị 1 tin nhắn
+        + ChatInput: là phần có các nút nhập nội dung, ghi âm, gửi tin nhắn
+            + Nó chứa component ghi âm, cái mà ta cần xây dựng
+            component ghi âm này sẽ tự quản lý quá trình nhận diện giọng nói của nó, có sẽ quản lý
+            trạng thái là đang recording hay ko để thay đổi biểu tượng cho user sẽ quan sát
+
+- trên đây là toàn bộ giao diện user,  tiếp theo là các thành phần ko phải giao diện
+
+- đầu tiên là api thì đặt ở thư mục riêng
+- websocket, cần lập trình để tạo client websocket, do đó cần tạo 1 component, có state là client websocket và nội dung sẽ có lưu thời gian nhận, gửi
+ và lưu vào sessionStorage,web sẽ lưu đối tượng kết nối bằng useRef() để ko cần render lại khi đối tượng kết nối thay đổi
+ , websocket còn có các nhiệm vụ là xây dựng hàm gửi nhận message, và truyền các hàm này xuống component con bằng context api
+ các hàm mà commponent con sử dụng là hàm gửi message thôi
+
+ nghĩa là sao khi BE gửi tới client trong websocketprovider, nhưng mà các component  nhận được tin nhắn đúng lúc thì JS cung cấp cơ chế
+  callback, component cha tự định nghĩa 1 hàm A và lưu thông tin vào đâu đó gọi là X, ở component con thì cần code  1 hàm nhận là B, ở code 
+  của A sẽ gọi tới B và truyền dữ liệu X xuống. vấn là X là sẽ được truyền xuống bằng cách cũng là cơ chế truyền được, bình thường thì gọi B(x) tức là 
+  x sẽ truyền xuống, nhưng đây sẽ là A truyền lên cho B, do đó component con nhận được message?
+
+BrowserRouter (có sẵn trong React Router)
+│
+└── AuthProvider
+    └── WebSocketProvider
+        └── App
+            │
+            ├── LoadingPage
+            │
+            ├── AuthLayout
+            │   ├── LoginPage
+            │   └── RegisterPage
+            │
+            └── MainLayout
+                ├── Header
+                ├── Sidebar
+                │
+                ├── MainContent
+                │   ├── HomePage
+                │   ├── DevicesPage
+                │   └── MicrocontrollersPage
+                │
+                └── ChatbotWidget
+                    ├── ChatbotButton
+                    └── ChatbotWindow
+                        ├── ChatHeader
+                        ├── MessageList
+                        │   └── ChatMessage
+                        └── ChatInput
+                            └── VoiceInputButton
+
+
+Vấn đề ADMIN, để cho dễ thì hệ thống sẽ code web khác nhau nhưng có sử dụng lại code của nhau
+web admin do chỉ có crud nên cây component như sau
++ login, sign in như user luôn, giao diện chỉ khác phần "3, component được sử dụng chính, tạm gọi là xuống
+    + X chứa các 1 trong các commponent con tại 1 thời điểm là "
+vì admin có nghiệp vụ khác tí,
+
++ cũng ko chứa chatbot hay websocket 
+- ở component X này chứa các component tách biệt là
+    + Tạo loại thiết bị
+    + loại vi điều khiển
+    + quản lý vi điều khiển
+
+BrowserRouter (có sẵn trong React Router)
+│
+└── AuthProvider
+    └── App
+        │
+        ├── LoadingPage
+        │
+        ├── AuthLayout
+        │   └── LoginPage
+        │
+        └── MainLayout
+            ├── Header
+            ├── Sidebar
+            │
+            └── MainContent
+                ├── HomePage
+                ├── DeviceTypesPage
+                ├── MicrocontrollerTypesPage
+                └── MicrocontrollersPage
+    
+

@@ -77,7 +77,7 @@ export default function RegisterPage()
             <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
 
                 <div className="mb-8 text-center">
-                    <h1 className="text-3xl font-bold text-blue-700">
+                    <h1 className="text-3xl font-semibold text-blue-700">
                         Tạo tài khoản
                     </h1>
 

@@ -1,0 +1,84 @@
+{
+    "config": {
+        "model_name": "vinai/phobert-base-v2",
+        "max_length": 256,
+        "dropout": 0.1,
+        "seed": 42,
+        "device": "cuda",
+        "training_mode": "head_only",
+        "epochs": 20,
+        "run_name": "run_2",
+        "batch_size": 8,
+        "learning_rate": 0.002,
+        "weight_decay": 0.01
+    },
+    "epoch": 10,
+    "intent": {
+        "accuracy": 0.8269347958561852,
+        "TURN_ON": {
+            "recall": 0.6577540106951871,
+            "precision": 0.902200488997555,
+            "f1_score": 0.7608247422680412
+        },
+        "TURN_OFF": {
+            "recall": 0.9393305439330544,
+            "precision": 0.7533557046979866,
+            "f1_score": 0.8361266294227189
+        },
+        "CANCEL_SCHEDULE": {
+            "recall": 0.9933333333333333,
+            "precision": 1.0,
+            "f1_score": 0.9966555183946488
+        },
+        "NO_ACTION": {
+            "recall": 0.9934640522875817,
+            "precision": 0.9382716049382716,
+            "f1_score": 0.9650793650793651
+        },
+        "QUERY_STATUS": {
+            "recall": 0.9939393939393939,
+            "precision": 0.9162011173184358,
+            "f1_score": 0.9534883720930233
+        },
+        "UNKNOWN": {
+            "recall": 0.5522388059701493,
+            "precision": 0.5068493150684932,
+            "f1_score": 0.5285714285714286
+        }
+    },
+    "tag": {
+        "sentence_accuracy": 0.9969530773918343,
+        "entity_level": {
+            "recall": 0.9989350372736954,
+            "precision": 0.9989350372736954,
+            "f1_score": 0.9989350372736954
+        }
+    },
+    "schedule": {
+        "duration": {
+            "recall": 0.9615384615384616,
+            "precision": 0.9408602150537635,
+            "f1_score": 0.9510869565217391
+        },
+        "delay": {
+            "recall": 0.995475113122172,
+            "precision": 0.9691629955947136,
+            "f1_score": 0.9821428571428572
+        },
+        "start": {
+            "recall": 0.35874439461883406,
+            "precision": 0.36199095022624433,
+            "f1_score": 0.3603603603603603
+        },
+        "end": {
+            "recall": 0.9913793103448276,
+            "precision": 0.44061302681992337,
+            "f1_score": 0.610079575596817
+        }
+    },
+    "validation_loss": {
+        "intent_loss": 0.5332472083228623,
+        "tag_loss": 0.0014587731162266826,
+        "time_loss": 0.03463120014792691
+    }
+}

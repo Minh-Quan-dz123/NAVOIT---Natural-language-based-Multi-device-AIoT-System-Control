@@ -9,9 +9,8 @@ def extract_tags_service(description: str, request: Request) -> ExtractTagsRespo
     predictor = request.app.state.predictor
 
     result = predictor.predict(description)
-    if result.tags is None:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Đoạn mô tả có vấn đề, không trích xuất được các thẻ mô tả")
-
+    if not result.tags:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="Không trích xuất được các thẻ mô tả")
     return ExtractTagsResponseDto(tags=result.tags)
 
     

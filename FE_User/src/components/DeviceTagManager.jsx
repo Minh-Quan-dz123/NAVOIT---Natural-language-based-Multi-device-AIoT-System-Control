@@ -484,7 +484,7 @@ export default function DeviceTagManager({
                             placeholder="Nhập mô tả thiết bị..."
                         />
 
-                        <p className="text-xs text-gray-500">
+                        <p className="text-xs text-app-muted">
                             {descriptionDraft.length}/500 ký tự
                         </p>
 
@@ -564,7 +564,7 @@ export default function DeviceTagManager({
                 </h3>
 
                 {ready && groups.length === 0 && (
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-app-muted">
                         Thiết bị chưa có Tags.
                     </p>
                 )}
@@ -580,7 +580,7 @@ export default function DeviceTagManager({
                             </p>
 
                             {group.tags.length > 1 && (
-                                <p className="text-xs text-gray-500">
+                                <p className="text-xs text-app-muted">
                                     Từ đồng nghĩa:{" "}
                                     {group.tags.slice(1).join(", ")}
                                 </p>

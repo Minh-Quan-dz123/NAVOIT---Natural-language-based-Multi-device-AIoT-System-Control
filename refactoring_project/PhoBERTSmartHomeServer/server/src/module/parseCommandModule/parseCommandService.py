@@ -1,5 +1,5 @@
 from fastapi import HTTPException, status, Request
-from src.model.predictor import ParsedCommand
+from server.src.model.predictor import ParsedCommand
 
 
 def parseCommandService(x: str, request: Request) -> ParsedCommand:

@@ -1,4 +1,4 @@
-from config_training import CONFIG_TRAINING, Batch_size, Learning_rate, Weight_decay, NUM_RUNS
+from .config_training import CONFIG_TRAINING, Batch_size, Learning_rate, Weight_decay, NUM_RUNS
 import random
 import numpy as np
 import torch
@@ -12,6 +12,8 @@ from .dataset import DatasetSmartHome
 from pathlib import Path
 from tqdm.auto import tqdm
 from ..PhoBERTSmartHome.processors.combineSubword import CombineSubword
+from ..PhoBERTSmartHome.processors.phobertTokenizerCustom import TokenizedText, PhoBERTTokenizerCustom
+import json
 
 # 1. Huấn luyện 1 run 
 def train_one_run(config):
@@ -29,10 +31,11 @@ def train_one_run(config):
     # dataset_test = DatasetSmartHome("test")
 
     dataLoaderSmartHome_train = DataLoaderSmartHome(dataset=dataset_train, batch_size=config["batch_size"])
-    dataLoaderSmartHome_validate = DataLoaderSmartHome(dataset=dataset_validate, batch_size=config["batch_size"], shuffle=False)
-    # dataLoaderSmartHome_test = DataLoaderSmartHome(dataset=dataset_test, batch_size=config["batch_size"])
+    dataLoaderSmartHome_validate = DataLoaderSmartHome(dataset=dataset_validate, batch_size=1, shuffle=False)
+    # dataLoaderSmartHome_test = DataLoaderSmartHome(dataset=dataset_test, batch_size=1, shuffle=False)
 
     combineSubword = CombineSubword() # giai đoạn validate cần
+    phoBERTTokenizerCustom = PhoBERTTokenizerCustom()
 
     # B3. khởi tạo model và thiết lập chế độ training
     model = PhoBERTSmartHome()
@@ -57,7 +60,7 @@ def train_one_run(config):
     print(f"Weight decay  : {config['weight_decay']}")
     print(f"--- Bắt đầu train ---")
 
-    # B5. chạy training và validation qua từng epoch
+    # B5. ==================chạy training và validation qua từng epoch ==========================
     for epoch in range(config["epochs"]):
         # 5.1. chuyến model sang chế độ train
         model.train()
@@ -120,7 +123,7 @@ def train_one_run(config):
         print(f"    Tag Loss: {aver_for_batch_tag_loss:.4f}")
         print(f"    Time Loss: {aver_for_batch_time_loss:.4f}")
         
-        # B5.9 - validate
+        # B5.9 =================================validate =========================================
         # chuyển sang eval()
         model.eval()
 
@@ -145,20 +148,32 @@ def train_one_run(config):
         # - f1_core = 2recall.precsion/(recall+ precision)
 
         # khởi tạo các chỉ số
-        # với intent
-        # số nhãn thực thế
+        # ---- với intent ----
         intent_label_arr: list[int] = [0]*6 
+        true_predicted_label_arr: list[int] = [0]*6 # số nhãn dự đoán đúng (tính recall)
+        predicted_label_arr: list[int] = [0]*6 # số nhãn X được dự đoán bởi model (tính precision)
 
-        # số nhãn dự đoán đúng (tính recall)
-        true_predicted_label_arr: list[int] = [0]*6
-
-        # số nhãn X được dự đoán bởi model (tính precision)
-        predicted_label_arr: list[int] = [0]*6
-
-        # tính accuracy: 
-        count: list[int] = [0]*6
+        count: list[int] = [0]*6 # tính accuracy: 
         true_count:list[int] = [0]*6
 
+        # ---- với tag ---- (áp dụng cho cả time)
+        # Chiến lược đánh giá Tag Head gồm hai cấp độ:
+        # - Sentence-level: Sử dụng Accuracy để đánh giá tỷ lệ câu được trích xuất đúng và đủ 
+        # toàn bộ Tag, không thừa, không thiếu.
+        # - Entity-level: Sử dụng Precision, Recall và F1-score để đánh giá khả năng 
+        # trích xuất chính xác từng Tag trên toàn bộ tập validation. Các Tag được đối chiếu dựa
+        # trên vị trí xuất hiện trong câu.
+        count_sentence = 0
+        true_predicted_count_sentence =0
+
+        total_tag = 0
+        total_true_predicted_tag = 0
+        total_predicted_tag = 0
+
+        total_time : list [int] = [0]*4
+        total_true_predicted_time : list [int] = [0]*4
+        total_predicted_time : list [int] = [0]*4
+        
         print(f"Bắt đầu quá trình validate")
         with torch.no_grad():
 
@@ -170,7 +185,8 @@ def train_one_run(config):
                 attention_mask = batch["attention_mask"].to(device)
                 intent_labels = batch["intent_label"].to(device)
                 tag_labels = batch["tag_labels"].to(device)
-                time_labels = batch["time_labels"].to(device)
+                time_labels = batch["time_labels"].to(device) # tag_labels = tensor([0, 0, 1, 1, -100, -100, 0, 0, 0, 0])
+                word_ids = batch["word_ids"]
 
                 outputs = model.forward(batch_input_ids=input_ids, batch_attention_mask=attention_mask)
 
@@ -185,44 +201,217 @@ def train_one_run(config):
                 time_loss_total += time_loss.item()
 
 
-                # b5. for từng câu để tính điểm
+                # ----- b5-intent  for từng câu để tính điểm -------
+                # lấy ra đáp án dự đoán  
                 intent_logits = outputs["intent_logits"]
-                for i in range(len(intent_logits)):
-                    count +=1
-                    sentence_logits = intent_logits[i]           # 6 logits của câu thứ i
-                    predicted_id_label = sentence_logits.argmax().item()  # ID nhãn dự đoán
-                    id_label = intent_labels[i].item()      # ID nhãn thực tế
 
-                    intent_label_arr[id_label] +=1
+                for i in range(len(intent_logits)):
+                    sentence_logits = intent_logits[i]
+                    predicted_id_label = sentence_logits.argmax().item()
+                    id_label = intent_labels[i].item()
+
+                    count[id_label] += 1
+                    intent_label_arr[id_label] += 1
                     predicted_label_arr[predicted_id_label] += 1
 
-                    if(predicted_id_label == id_label):
-                        true_predicted_label_arr[id_label]+=1
-                        true_count+=1
+                    if predicted_id_label == id_label:
+                        true_predicted_label_arr[id_label] += 1
+                        true_count[id_label] += 1
                         continue
 
-        # sau 1 epoch thì in ra điểm    
+                # ---- b6 - tag  for từng câu để tính điểm --------------
+                # lấy ra đáp án đúng
+                
+                # tag_logits.shape = (batch_size, sequence_length, num_labels)
+                # dim dương:            0              1              2
+                # dim âm:              -3             -2             -1
+                                                
+                tag_logits = outputs["tag_logits"]
+
+                for i in range(len(tag_logits)): # duyệt theo batch
+                    # trong 1 batch - 1 câu (tag_logits[i]) # 1 câu
+                
+                    predicted_tag_labels = tag_logits[i].argmax(dim=-1).tolist()
+
+                    # giờ muốn kiểm tra 2 đáp giống nhau ko thì phải so sánh kết quả dạng [[2], [5,6], [9,10,11]] trích xuất từ
+                    # tag_labels và predicted_tag_labels
+                    predicted_result = combineSubword.extractTagNoString(
+                        word_ids=word_ids[i],
+                        classes_x=predicted_tag_labels
+                    )  # ví dụ [[3, 4, 5], [7, 8], [10], [11], [12]]
+
+                    # tiếp theo là từ tag_labels tensor([-100, 0, 1, 1, -100, -100, 0, 0, 0, -100]) và input_ids[i]
+                    real_result = combineSubword.extractTagNoString(
+                        word_ids=word_ids[i],
+                        classes_x=tag_labels[i].tolist()
+                    )  # ví dụ [[3, 4, 5], [7, 8], [10], [11], [12]]
+
+                    # 1. level câu
+                    count_sentence +=1
+                    if predicted_result == real_result:
+                        true_predicted_count_sentence+=1
+
+                    # 2. level Entity của tag
+                    total_tag += len(real_result)
+                    total_predicted_tag += len(predicted_result)
+
+                    for entity in predicted_result:
+                        if entity in real_result:
+                            total_true_predicted_tag += 1
+
+                # ---- b7 - time,  for từng câu để tính điểm --------------
+                # chấm điểm theo từng loại schedule
+                time_logits = outputs["time_logits"]
+
+                for i in range(len(time_logits)): # duyệt theo batch
+                    # trong 1 batch - 1 câu (time_logits[i]) # 1 câu
+                
+                    predicted_time_labels = time_logits[i].argmax(dim=-1).tolist()
+
+                    # giờ muốn kiểm tra 2 đáp giống nhau ko thì phải so sánh kết quả dạng [[2], [5,6], [9,10,11]] trích xuất từ
+                    # tag_labels và predicted_tag_labels
+                    predicted_result = combineSubword.extractTimeNoString(
+                        word_ids=word_ids[i],
+                        classes_x=predicted_time_labels
+                    )  # ví dụ {
+                    #     "result2": [[[3, 3], [4, 4], [5, 4]], [[7, 1], [8, 2]], [[10, 2]], [[11, 3]], [[12, 2]]],
+                    #     
+                    # } 
+
+                    # tiếp theo là từ tag_labels tensor([-100, 0, 1, 1, -100, -100, 0, 0, 0, -100]) và input_ids[i]
+                    real_result = combineSubword.extractTimeNoString(
+                        word_ids=word_ids[i],
+                        classes_x=time_labels[i].tolist()
+                    )  
+                    # ví dụ {
+                    #     "result2": [[[3, 3], [4, 4], [5, 4]], [[7, 1], [8, 2]], [[10, 2]], [[11, 3]], [[12, 2]]],
+                    #     
+                    # } 
+
+                    # bắt đầu chấm điểm
+                    for entity in predicted_result:
+                        if entity in real_result:
+                            if entity[0][1] in [1, 2]:
+                                total_true_predicted_time[0] +=1
+                            if entity[0][1] in [3, 4]:
+                                total_true_predicted_time[1] +=1
+                            if entity[0][1] in [5, 6]:
+                                total_true_predicted_time[2] +=1
+                            if entity[0][1] in [7, 8]:
+                                total_true_predicted_time[3] +=1
+                        # tổng dựa đoán của model
+                        if entity[0][1] in [1, 2]:
+                            total_predicted_time[0] +=1
+                        if entity[0][1] in [3, 4]:
+                            total_predicted_time[1] +=1
+                        if entity[0][1] in [5, 6]:
+                            total_predicted_time[2] +=1
+                        if entity[0][1] in [7, 8]:
+                            total_predicted_time[3] +=1
+
+                    for entity in real_result:
+                        if entity[0][1] in [1, 2]:
+                            total_time[0] +=1
+                        if entity[0][1] in [3, 4]:
+                            total_time[1] +=1
+                        if entity[0][1] in [5, 6]:
+                            total_time[2] +=1
+                        if entity[0][1] in [7, 8]:
+                            total_time[3] +=1
+                        
+        # ----sau 1 epoch thì in ra điểm  và lưu    ----
+        validation_result = {
+            "config": config,
+            "epoch": epoch,
+            "intent": {},
+            "tag": {},
+            "schedule": {},
+            "validation_loss": {}
+        }
+
         print(f"2. Các chỉ số đánh giá của mỗi label trong Intent:")    
+        # Accuracy tổng thể
+        accuracy = sum(true_count)/sum(count) if sum(count) > 0 else 0
+        print(f"    - Accuracy tổng thể: {accuracy:.4f}")
+
+        # lưu 
+        validation_result["intent"]["accuracy"] = accuracy
+
         for i in range(6):
-            accuracy = true_count[i]/count[i]     if count > 0 else 0
             recall = true_predicted_label_arr[i]/intent_label_arr[i] if intent_label_arr[i] > 0 else 0
             precision = true_predicted_label_arr[i]/predicted_label_arr[i] if predicted_label_arr[i] > 0 else 0
             f1_core = 2*recall*precision/(recall+precision) if recall+precision > 0 else 0
+
+            # lưu
+            validation_result["intent"][combineSubword.getLabelIntent(i)] = {
+                "recall": recall,
+                "precision": precision,
+                "f1_score": f1_core
+            }
             
-            print(f" 2.1. Với nhãn {combineSubword.getLabelIntent(i)}:")
-            print(f"    - Accuracy  : {accuracy:.4f}")
+            print(f" 2.{i}. Với nhãn {combineSubword.getLabelIntent(i)}:")
             print(f"    - Recall    : {recall:.4f}")
             print(f"    - Precision : {precision:.4f}")
             print(f"    - F1_core   : {f1_core :.4f}")
 
+
+        print(f"3. Các chỉ số đánh giá của cả câu")    
+        accuracy = true_predicted_count_sentence/count_sentence if count_sentence > 0 else 0
+        print(f"    - Tỉ lệ đúng cả câu: {accuracy:.4f}")
+        # lưu
+        validation_result["tag"]["sentence_accuracy"] = accuracy
+
+        print(f"4. Các chỉ số đánh giá của Tag - Entity Level")    
+        recall = total_true_predicted_tag/total_tag     if total_tag  > 0 else 0
+        precision = total_true_predicted_tag/total_predicted_tag if total_predicted_tag > 0 else 0
+        f1_core = 2*recall*precision/(recall+precision) if recall+precision > 0 else 0
+
+        # lưu
+        validation_result["tag"]["entity_level"] = {
+            "recall": recall,
+            "precision": precision,
+            "f1_score": f1_core
+        }
+        
+        print(f"    - Recall    : {recall:.4f}")
+        print(f"    - Precision : {precision:.4f}")
+        print(f"    - F1_core   : {f1_core :.4f}")
+
+        print(f"5. Các chỉ số đánh giá của Schedule - Entity Level")    
+        print(f" Lần lượt là Duration, Delay, Start, End")
+
+        for i in range(4): # 0,1,2,3
+            
+            recall = total_true_predicted_time[i]/total_time[i]     if total_time[i]> 0 else 0
+            precision = total_true_predicted_time[i]/total_predicted_time[i] if total_predicted_time[i] > 0 else 0
+            f1_core = 2*recall*precision/(recall+precision) if recall+precision > 0 else 0
+
+            validation_result["schedule"][["duration", "delay", "start", "end"][i]] = {
+                "recall": recall,
+                "precision": precision,
+                "f1_score": f1_core
+            }
+            
+            print(f"    - Recall    : {recall:.4f}")
+            print(f"    - Precision : {precision:.4f}")
+            print(f"    - F1_core   : {f1_core :.4f}")
+
+
         # tính thông số loss
-        num_batch = len(dataLoaderSmartHome_train)
+        num_batch = len(dataLoaderSmartHome_validate)
 
         aver_for_batch_intent_loss = intent_loss_total/num_batch
         aver_for_batch_tag_loss =  tag_loss_total/num_batch
         aver_for_batch_time_loss = time_loss_total/num_batch
+
+        # lưu 
+        validation_result["validation_loss"] = {
+            "intent_loss": aver_for_batch_intent_loss,
+            "tag_loss": aver_for_batch_tag_loss,
+            "time_loss": aver_for_batch_time_loss
+        }
     
-        print(f"2. loss trung bình theo {config["batch_size"]} batch khi VALIDATE:")
+        print(f"6. loss trung bình theo {num_batch} batch khi VALIDATE:")
         print(f"    Intent Loss: {aver_for_batch_intent_loss:.4f}")
         print(f"    Tag Loss: {aver_for_batch_tag_loss:.4f}")
         print(f"    Time Loss: {aver_for_batch_time_loss:.4f}")
@@ -235,12 +424,20 @@ def train_one_run(config):
         RESULT_PATH.mkdir(parents=True, exist_ok=True)
         # - parents=True: Tự động tạo tất cả thư mục cha còn thiếu
         # - exist_ok=True: Nếu thư mục đã tồn tại thì bỏ qua, không báo lỗi, không xóa dữ liệu bên trong
-        torch.save(model.state_dict(), RESULT_PATH/f"epoch_{epoch}.pt")
+        # torch.save(model.state_dict(), RESULT_PATH/f"epoch_{epoch}.pt")
+        torch.save({
+            "intent_head": model.intent_head.state_dict(),
+            "tag_head": model.tag_head.state_dict(),
+            "time_head": model.time_head.state_dict()
+        }, RESULT_PATH/f"epoch_{epoch}.pt")
         # Nếu lưu model mà file đã tồn tại thì torch.save() sẽ ghi đè file cũ bằng file mới, không báo lỗi và không tự tạo bản sao.
 
 
-    # B7. giải phóng tài nguyên
-    
+        # B7. Lưu kết quả Validation
+        with open(RESULT_PATH/f"epoch_{epoch}.json", "w", encoding="utf-8") as f:
+            json.dump(validation_result, f, ensure_ascii=False, indent=4)
+
+   
 
 # 2. training pipeline
 def training_pipeline():

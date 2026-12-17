@@ -15,6 +15,7 @@ class DataLoaderSmartHome(DataLoader):
         intent_label = []
         tag_labels = []
         time_labels = []
+        word_ids = []
 
         # B1. Lấy dữ liệu của từng mẫu trong batch
         for sample in samples:
@@ -23,6 +24,7 @@ class DataLoaderSmartHome(DataLoader):
             intent_label.append(sample["intent_label"])
             tag_labels.append(sample["tag_labels"])
             time_labels.append(sample["time_labels"])
+            word_ids.append(sample["word_ids"])
 
         # B2. Padding và gom thành batch
         return {
@@ -30,5 +32,6 @@ class DataLoaderSmartHome(DataLoader):
             "attention_mask": pad_sequence(attention_mask, batch_first=True, padding_value=0),
             "intent_label": torch.stack(intent_label),
             "tag_labels": pad_sequence(tag_labels, batch_first=True, padding_value=-100),
-            "time_labels": pad_sequence(time_labels, batch_first=True, padding_value=-100)
+            "time_labels": pad_sequence(time_labels, batch_first=True, padding_value=-100),
+            "word_ids": word_ids
         }

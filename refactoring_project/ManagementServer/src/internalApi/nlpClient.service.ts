@@ -13,7 +13,7 @@ export class NlpClientService
             baseURL: configService.getOrThrow<string>("NLP_SERVER_URL", "http://localhost:8000"),
             timeout: configService.getOrThrow<number>("NLP_SERVER_TIMEOUT", 10000),
             headers: {
-                "Context-Type": "application/json",
+                "Content-Type": "application/json",
                 "Internal-Key": configService.getOrThrow<string>("INTERNAL_KEY"), // tên key tự do mình đặt
             }
         })

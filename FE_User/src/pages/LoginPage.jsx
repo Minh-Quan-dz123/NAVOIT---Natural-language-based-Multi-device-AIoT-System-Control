@@ -59,7 +59,7 @@ export default function LoginPage()
             <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
 
                 <div className="text-center mb-8">
-                    <h1 className="text-3xl font-bold text-blue-700">
+                    <h1 className="text-3xl font-semibold text-blue-700">
                         AIoT Smart Home - Minh Quân - 20225386
                     </h1>
 

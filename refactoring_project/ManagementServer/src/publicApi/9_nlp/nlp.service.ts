@@ -339,9 +339,10 @@ export class NlpService
                 bindingStatus: BindingStatus.binded,
                 microcontrollerId: {not: null},
                 // description: {not: null}, // ko có description vẫn có tag được, vì hệ thống cho tạo tag thủ công
-                deviceType: {
-                    allowedStatuses: {has: intent},
-                },
+                ...(intent === "CANCEL_SCHEDULE" ? {} : {
+                    deviceType: {
+                        allowedStatuses: {has: intent.replace("TURN_", "").toLowerCase()},                    },
+                }),
                 tagGroups: {
                     some : { 
                         tags: {

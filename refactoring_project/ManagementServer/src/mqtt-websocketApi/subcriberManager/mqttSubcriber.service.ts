@@ -545,7 +545,7 @@ export class MqttSubcriberService
     //     "command_id": "RESTORE_001",
     //     "microcontroller_id": "D8BFC0800FA0"
     // }
-    async handleRestoreStateRequest(mcuId: number, mcuTypeId: number)
+    async handleRestoreStateRequest(mcuId: number, mcuTypeId: number, commandId: string)
     {
         // thủ tục ban đầu
         const checkMcu = await this.prismaService.microcontroller.findUnique({
@@ -636,7 +636,19 @@ export class MqttSubcriberService
             message: message,
         });
 
-        await this.handleRefreshTimeRequest(mcuId, mcuTypeId);
+        const mac = checkMcu.macAddress.trim().replace(/[:-]/g, "").toUpperCase();
+
+        const configurationTopic = `iot/${checkMcu.microcontrollerType.typeName.toLowerCase()}/v1/${mac}/FROM_SV/configuration`;
+
+        const messMQTT = {
+            command: "RESTORE_STATE_RESPONSE",
+            command_id: commandId,
+            microcontroller_id: mac,
+            status: "success",
+            message: "Đã gửi các yêu cầu khôi phục thiết bị",
+        };
+
+        await this.mqttPublisher.CustomPublish(configurationTopic, messMQTT);
         return;
     }
 }

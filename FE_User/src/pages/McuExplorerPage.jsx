@@ -261,7 +261,7 @@ export default function McuExplorerPage()
                 <aside className="ui-card p-6">
                     {!selectedId && (
                         <div className="py-16 text-center">
-                            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-[#e9f8ef] text-2xl text-[#278954]">
+                            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-lg bg-[#e9f8ef] text-2xl text-[#278954]">
                                 ▤
                             </div>
 

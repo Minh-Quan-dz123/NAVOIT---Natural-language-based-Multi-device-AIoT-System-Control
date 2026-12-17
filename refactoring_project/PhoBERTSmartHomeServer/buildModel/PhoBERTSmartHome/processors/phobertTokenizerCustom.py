@@ -60,6 +60,9 @@ class PhoBERTTokenizerCustom:
         # 4. Tạo attention_mask
         attention_mask = [1] * len(input_ids)
 
+        if len(input_ids) > 256:
+            raise ValueError("Câu lệnh vượt quá giới hạn 256 token")
+
         return TokenizedText(
             segmentedText=x,
             word_ids=word_ids,

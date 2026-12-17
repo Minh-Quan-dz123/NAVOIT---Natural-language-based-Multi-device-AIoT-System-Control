@@ -189,11 +189,11 @@ export default function AdminMicrocontrollerTypesPage()
                 {/* 1. Header */}
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-2xl font-bold text-gray-900">
+                        <h1 className="text-2xl font-semibold text-gray-900">
                             Quản lý loại vi điều khiển
                         </h1>
 
-                        <p className="mt-1 text-sm text-gray-500">
+                        <p className="mt-1 text-sm text-app-muted">
                             Quản trị danh mục các loại MCU được hỗ trợ
                         </p>
                     </div>
@@ -226,7 +226,7 @@ export default function AdminMicrocontrollerTypesPage()
                 )}
 
                 {/* 3. Form thêm/sửa */}
-                <section className="rounded-xl bg-white p-6 shadow-sm">
+                <section className="rounded-lg bg-white p-6 shadow-sm">
                     <h2 className="mb-4 text-lg font-semibold">
                         {editingId === null ? "Thêm loại vi điều khiển" : "Chỉnh sửa loại vi điều khiển"}
                     </h2>
@@ -252,7 +252,7 @@ export default function AdminMicrocontrollerTypesPage()
                                 className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-blue-500"
                             />
 
-                            <p className="mt-2 text-xs text-gray-500">
+                            <p className="mt-2 text-xs text-app-muted">
                                 Tên sẽ được chuyển về chữ thường trước khi lưu.
                             </p>
                         </div>
@@ -285,19 +285,19 @@ export default function AdminMicrocontrollerTypesPage()
                 </section>
 
                 {/* Danh sách loại MCU */}
-                <section className="rounded-xl bg-white p-6 shadow-sm">
+                <section className="rounded-lg bg-white p-6 shadow-sm">
                     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                         <h2 className="text-lg font-semibold">
                             Danh sách loại vi điều khiển
                         </h2>
 
-                        <span className="text-sm text-gray-500">
+                        <span className="text-sm text-app-muted">
                             Tổng số: {types.length}
                         </span>
                     </div>
 
                     {loading ? (
-                        <p className="text-gray-500">
+                        <p className="text-app-muted">
                             Đang tải dữ liệu...
                         </p>
                     ) : (
@@ -356,7 +356,7 @@ export default function AdminMicrocontrollerTypesPage()
                             </table>
 
                             {types.length === 0 && (
-                                <p className="py-8 text-center text-gray-500">
+                                <p className="py-8 text-center text-app-muted">
                                     Chưa có loại vi điều khiển nào.
                                 </p>
                             )}
